@@ -451,8 +451,7 @@ if (!/[?&](at|nospin|from)(=|&|$)/.test(location.search) && !matchMedia('(prefer
   html.nav-inverse body:not(.on-paper) .mark-keep[data-tone="dark"] .logo { filter: drop-shadow(0 1px 6px rgba(12, 13, 10, .5)); }
   html.nav-inverse body:not(.on-paper) .mark-keep[data-tone="light"] .logo { filter: drop-shadow(0 0 4px rgba(246, 240, 232, .8)); }
   .opening .mark-keep, .entering .mark-keep, .from-work .mark-keep, .all-open .mark-keep { opacity: 0; }
-  /* A tablet, with the set (2026-11-30): our words are down the side, so the foot runs along the bottom edge; it keeps clear of the button at the right */
-  @media (min-width: 641px) and (max-width: 900px) { html.tv-set .foot { right: calc(var(--edge) + 168px); bottom: var(--edge-b); } }
+  /* (A tablet's foot used to keep clear of the button at the right, under its own rule; since 2026-11-30 it is the stacked foot below, as a phone's: before-footorder-index.html) */
   /* The narrowest phones, with the set (2026-11-30, checked at 320px, the smallest width the page has to work at): the glass there is about 200px across, narrower than the
      longest line at 18px ("This is PJ Beauty Supply."), so the sentence is a step smaller, 16px, at 360px and under, and 14px at 340px and under. */
   @media (max-width: 360px) { html.tv-set { --fs: 16px; } }
@@ -477,10 +476,11 @@ if (!/[?&](at|nospin|from)(=|&|$)/.test(location.search) && !matchMedia('(prefer
   .tv-set .foot .trust { display: flex; }
   .tv-set:not(.logos-colour) .trust .belt img { filter: url(#logo-grain); }      /* black and white, with a little grain (see #logo-grain) */
   .tv-set .foot .meta { justify-self: center; text-align: center; }
-  /* A phone's foot (2026-11-30, the user: "for mobile maybe we can have the text be on top of the trusted by and centered? and the logo ticker should be aligned with the
+  /* Wherever the foot is stacked, on a tablet or a phone (2026-11-30, the user: "I think if we start to have the trusted by and text on top of each other the text should always
+     be on top and the trusted by should always be aligned horizontally w the button"; first for phones only, the same night: "for mobile maybe we can have the text be on top of the trusted by and centered? and the logo ticker should be aligned with the
      button horizontally and either go behind or fade into it"; before-phonefoot-index.html): what this is stands on top, centred across the whole width; under it, on the
      button's own row and centre line, "Trusted By:" and the logos, which run the width of the row and fade out just before the button (it stands over the row's end). */
-  @media (max-width: 640px) {
+  @media (max-width: 900px) {
     html.tv-set .foot { left: var(--edge); right: var(--edge); bottom: var(--edge-b); grid-template-columns: minmax(0, 1fr); row-gap: 12px; min-height: 0; }
     html.tv-set .foot .meta { grid-area: 1 / 1; justify-self: center; text-align: center; margin: 0; }
     html.tv-set .foot .trust { grid-area: 2 / 1; height: 48px; }
