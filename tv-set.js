@@ -10,6 +10,8 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
+import { HorizontalBlurShader } from 'three/addons/shaders/HorizontalBlurShader.js';
+import { VerticalBlurShader } from 'three/addons/shaders/VerticalBlurShader.js';
 
 // ---------- sizes, in heights of the glass (the page makes the glass S px tall)
 const GW = 1.34, GH = 1, GR = 0.15, BULGE = 0.055;                                  // the glass: 4 by 3, round-cornered, bulging a little, as a tube does
@@ -103,7 +105,7 @@ function frontTexture(renderer) {
 // the soft shadow on the floor under the set
 function blotTexture() {
   const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), g = x.createRadialGradient(128, 128, 0, 128, 128, 128);
-  g.addColorStop(0, '#fff'); g.addColorStop(0.45, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 256, 256);
+  [[0, 1], [0.15, 0.78], [0.3, 0.5], [0.45, 0.27], [0.6, 0.12], [0.75, 0.04], [1, 0]].forEach(([at, a]) => g.addColorStop(at, `rgba(255,255,255,${a})`)); x.fillStyle = g; x.fillRect(0, 0, 256, 256);      // nearly a gaussian
   return new THREE.CanvasTexture(c);
 }
 // the glass's own shape, for its reflections
@@ -271,13 +273,45 @@ function build() {
   Object.assign(key.shadow.camera, { left: -2.6, right: 2.6, top: 2.6, bottom: -2.6, near: 0.5, far: 14 });
   pivot.add(key, key.target);
   const fill = new THREE.DirectionalLight('#E2E7FF', 0.45); fill.position.set(3, 1.6, 2.4); pivot.add(fill);
-  const blot = blotTexture(), shade = (w, d, o, x = 0, z = zMid) => {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ color: INK, alphaMap: blot, transparent: true, opacity: o, depthWrite: false }));
-    m.rotation.x = -Math.PI / 2; m.position.set(x, floorY + 0.002, z); cab.add(m);
+  // The shadow on the floor (2026-11-30, the user: "can we try making the shadow more realistic please?"; soft ovals before: before-shadow-tv-set.js). A contact shadow, as
+  // product photographs have: the set is seen from the floor looking up, by a camera that sees only the lowest part of it (SHADOW_H), and what it sees is drawn on the floor
+  // as shade, far darker the nearer the floor it is (so the feet mark it and the raised cabinet only softly), then blurred. So each foot leaves a small dark mark where it stands, the cabinet a softer shade between them, and the
+  // aerials and the rest, high above, nothing; the shade is our ink, not grey. It is drawn once: the light and the floor turn with the set, so it never changes.
+  // The shade of the whole raised set, seen up to 0.9 above the floor and blurred a lot; and, below, the pools where the feet stand.
+  const SHADOW_W = OW * 1.9, SHADOW_D = D * 1.9, RT = 512;
+  const shadowGroup = new THREE.Group(); shadowGroup.position.set(0, floorY + 0.001, zMid); cab.add(shadowGroup);
+  const sGeo = new THREE.PlaneGeometry(SHADOW_W, SHADOW_D).rotateX(Math.PI / 2);
+  const hBlur = new THREE.ShaderMaterial(HorizontalBlurShader), vBlur = new THREE.ShaderMaterial(VerticalBlurShader); hBlur.depthTest = vBlur.depthTest = false;
+  const sBlurPlane = new THREE.Mesh(sGeo); sBlurPlane.visible = false; shadowGroup.add(sBlurPlane);
+  const layer = (height, curve, strength, opacity, blurs) => {
+    const rt = new THREE.WebGLRenderTarget(RT, RT), tmp = new THREE.WebGLRenderTarget(RT, RT); rt.texture.generateMipmaps = tmp.texture.generateMipmaps = false;
+    const plane = new THREE.Mesh(sGeo, new THREE.MeshBasicMaterial({ map: rt.texture, color: INK, transparent: true, opacity, depthWrite: false }));
+    plane.scale.y = -1; plane.renderOrder = 1; shadowGroup.add(plane);      // (turned over so it faces up, and the picture the right way round)
+    const cam = new THREE.OrthographicCamera(-SHADOW_W / 2, SHADOW_W / 2, SHADOW_D / 2, -SHADOW_D / 2, 0, height); cam.rotation.x = Math.PI / 2; shadowGroup.add(cam);      // looking up from the floor
+    const depth = new THREE.MeshDepthMaterial(); depth.depthTest = false; depth.depthWrite = false;
+    depth.onBeforeCompile = (shader) => { shader.fragmentShader = shader.fragmentShader.replace('gl_FragColor = vec4( vec3( 1.0 - fragCoordZ ), opacity );', `gl_FragColor = vec4( vec3( 1.0 ), pow( 1.0 - fragCoordZ, ${curve.toFixed(2)} ) * ${strength.toFixed(2)} );`); };      // white, as strong as it is near the floor (the plane gives it our ink)
+    return { rt, tmp, plane, cam, depth, blurs };
   };
-  shade(OW * 1.5, D * 1.35, 0.15, 0.08, zMid - 0.05);      // under the cabinet, a little behind and to the right, away from the light
-  shade(OW * 1.05, D * 0.95, 0.16, 0.02);
-  [[-1, zf], [1, zf], [-1, zb], [1, zb]].forEach(([sx, z]) => shade(0.16, 0.16, 0.5, sx * (lx + Math.sin(SPLAY) * LEG), z + (z === zf ? 1 : -1) * Math.sin(LEAN) * LEG));      // where each foot stands
+  const shadows = [layer(0.9, 1.4, 1.4, 0.55, [3.4, 1.6, 0.7])];
+  // and where each foot stands, a soft pool of shade: a foot seen from below is a few pixels across, too small to survive the blur, and the floor is seen nearly level,
+  // squashed fourteen times, so the pool is drawn as it would spread on the floor round a foot: a dark mark at the foot itself and a faint ring of shade round it
+  const pool = blotTexture();
+  [[-1, zf, 1], [1, zf, 1], [-1, zb, -1], [1, zb, -1]].forEach(([sx, z, sz]) => [[0.22, 0.14], [0.085, 0.55]].forEach(([size, o]) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshBasicMaterial({ color: INK, alphaMap: pool, transparent: true, opacity: o, depthWrite: false }));
+    m.rotation.x = -Math.PI / 2; m.position.set(sx * (lx + Math.sin(SPLAY) * LEG), floorY + 0.002, z + sz * Math.sin(LEAN) * LEG); m.renderOrder = 2; cab.add(m);
+  }));
+  const blurShadow = (L, amount) => {
+    sBlurPlane.visible = true;
+    sBlurPlane.material = hBlur; hBlur.uniforms.tDiffuse.value = L.rt.texture; hBlur.uniforms.h.value = amount / 256; renderer.setRenderTarget(L.tmp); renderer.render(sBlurPlane, L.cam);
+    sBlurPlane.material = vBlur; vBlur.uniforms.tDiffuse.value = L.tmp.texture; vBlur.uniforms.v.value = amount / 256; renderer.setRenderTarget(L.rt); renderer.render(sBlurPlane, L.cam);
+    sBlurPlane.visible = false;
+  };
+  const drawShadow = () => {
+    const alpha = renderer.getClearAlpha(); renderer.setClearAlpha(0); pivot.updateMatrixWorld(true);
+    shadows.forEach((L) => { shadows.forEach((M) => { M.plane.visible = false; }); scene.overrideMaterial = L.depth; renderer.setRenderTarget(L.rt); renderer.clear(); renderer.render(scene, L.cam); scene.overrideMaterial = null; L.blurs.forEach((b) => blurShadow(L, b)); });
+    shadows.forEach((M) => { M.plane.visible = true; });
+    renderer.setRenderTarget(null); renderer.setClearAlpha(alpha);
+  };
 
   // ---------- where it stands: the glass S px tall with its middle where the page asks
   let box = null, rect = null, fitted = '', d0 = 10, d1 = 2;
@@ -343,7 +377,7 @@ function build() {
   // ---------- the loop
   let drawn = false, last = performance.now(), cur = undefined, next = undefined, snowAt = -1e9, pw = quiet || ST.startInside ? 1 : 0, poweredAt = 0, yaw = YAW, aim = 0;
   if (!quiet) addEventListener('pointermove', (e) => { aim = e.clientX / innerWidth - 0.5; });
-  window.TVSET = { ready: true, rect: null, three: { renderer, scene, camera, pivot },      // (three: for checking from the console)
+  window.TVSET = { ready: true, rect: null, three: { renderer, scene, camera, pivot, shadows, drawShadow },      // (three: for checking from the console)
     enter: (to, ms) => new Promise((ok) => { eFrom = E; eTo = to; eAt = performance.now(); eMs = quiet ? 1 : ms; eDone = ok; }) };      // go in (1) or come back out (0)
   const SNOW = 0.26;
   function frame(now) {
@@ -373,7 +407,7 @@ function build() {
     renderer.render(scene, camera);
     if (!drawn) { drawn = true; document.documentElement.classList.add("set-on"); }      // the names turn paper only once the glass is there behind them
   }
-  fit(); measure(); requestAnimationFrame(frame);
+  drawShadow(); fit(); measure(); requestAnimationFrame(frame);
   if (ST.startInside) setTimeout(() => window.TVSET.enter(0, 760), 300);      // back from Work: it starts inside the glass and comes back out
 }
 
