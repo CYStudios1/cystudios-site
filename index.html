@@ -3,17 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>CYStudios</title>
+<title>CYStudios: name roll prototype</title>
 <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
 <script src="brand.js"></script>      <!-- PROTOTYPE ONLY: ?brand=dusty tries Dusty violet (brand-dusty.css), ?brand=seal the declined seal (brand-seal.css), ?brand=current goes back -->
 <link rel="stylesheet" href="brand-seal.css">
 <link rel="stylesheet" href="brand-dusty.css">
 <link rel="stylesheet" href="brand-tv.css">      <!-- PROTOTYPE ONLY: ?brand=tv tries Living-room TV (2026-11-28) -->
-<!-- The walnut set behind the wheel, drawn in 3D by tv-set.js with Three.js (r160): the landing since 2026-11-30 (the user: "can we bring all of this to the main index page and push it
-     into the github please"; it was the trial tv-set.html; the landing before it: before-tvset-index.html). ?noset shows this page without the set. -->
-<script>{ const q = new URLSearchParams(location.search); if (!q.has('noset')) document.documentElement.classList.add('tv-set'); if (q.get('logos') === 'colour') document.documentElement.classList.add('logos-colour'); if (q.get('from') === 'work' && !q.has('noset')) document.documentElement.classList.add('from-work'); if (q.get('nav') !== 'tone') document.documentElement.classList.add('nav-inverse'); }</script>
-<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
-<script type="module" src="tv-set.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400..500;1,14..32,400..500&display=swap" rel="stylesheet">      <!-- with its italic, for the signposts on our line -->
@@ -29,9 +24,6 @@
   l.href = fontshare[f] ? `https://api.fontshare.com/v2/css?f[]=${fontshare[f]}@400,500&display=swap` : `https://fonts.googleapis.com/css2?family=${f.replace(/ /g, '+')}:wght@400;500&display=swap`;
   window.faceReady = new Promise((ok) => { l.onload = l.onerror = ok; }); document.head.append(l);
 })();
-// The opening roll hides the words round the wheel until it settles. Hidden from the very first paint (a fix from the live site, 2026-11-26): before, they showed for a moment while the type
-// loaded, then vanished, then came back in when the roll was over. Arriving with ?at, ?nospin or ?from (back from Work through the glass) there is no roll.
-if (!/[?&](at|nospin|from)(=|&|$)/.test(location.search) && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('opening');
 </script>
 <style>
   :root {
@@ -50,8 +42,7 @@ if (!/[?&](at|nospin|from)(=|&|$)/.test(location.search) && !matchMedia('(prefer
     --txt: var(--page);                               /* the sentence is paper over a client's site, and ink on the bare page */
   }
   * { box-sizing: border-box; }
-  html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; background: var(--page); }      /* our paper (a fix from the live site, 2026-11-26: it was our ink, which showed as a black screen for a moment while the page loaded) */
-      /* one black: our ink (it was a darker near-black, #12130F) */
+  html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; background: var(--ink); }      /* one black: our ink (it was a darker near-black, #12130F) */
   @media (min-width: 1000px) { :root { --fs: 18px; } }      /* a wide window: the sentence one step larger, so it holds the middle of a big screen */
   /* a phone: slightly larger words (it is the whole page), and everything a thumb's width from the edge and clear of the notch and the home bar */
   @media (max-width: 640px) { :root { --fs: 18px; --edge: 16px; --edge-b: max(16px, env(safe-area-inset-bottom)); --top: max(14px, env(safe-area-inset-top)); } }
@@ -138,7 +129,6 @@ if (!/[?&](at|nospin|from)(=|&|$)/.test(location.search) && !matchMedia('(prefer
   #media { position: absolute; inset: 0; isolation: isolate; }      /* the layers are piled in an order of their own in here, always under the veil and the sentence */
   /* the script sets each layer's strength (see showBehind): the site arriving fades in over the one already there, which stays whole underneath until it is covered */
   .layer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; opacity: 0; transform-origin: 0 0; }      /* in the card a site is shown a little smaller, whole across */
-  video.layer { filter: brightness(1); }      /* a fix from the live site, 2026-11-26: the user saw a flash in Chrome on a Mac as a site grew to fill the window; with a filter, Chrome always draws the film itself */
   .layer.paper { background: var(--paper) var(--page); }      /* our own line: the bare hanji (with ?sheet=1, the proof sheet printed on it) */
   /* the proof sheet (2026-11-25, the user picked it from three written directions; bare paper before: before-proof-sheet.html). Moved to the wall the same day ("place all this there"):
      our line is bare paper again and ?sheet=1 brings the sheet back (before-wall-print.html is the page with it). The script prints it: see "the print" below.
@@ -153,7 +143,7 @@ if (!/[?&](at|nospin|from)(=|&|$)/.test(location.search) && !matchMedia('(prefer
      and not during the opening roll. */
   .glow { position: fixed; inset: 0; z-index: 7; pointer-events: none; opacity: 0; transition: opacity .6s ease;
           box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 12%, transparent), inset 0 0 96px -32px color-mix(in srgb, var(--accent) 26%, transparent); }
-  html:not(.opening) body.on-paper:not(.opening) .glow { opacity: 1; }      /* (the opening is marked on the page itself from its first paint, and on the body once the script runs) */
+  body.on-paper:not(.opening) .glow { opacity: 1; }
   .veil { position: absolute; inset: 0; pointer-events: none; opacity: 1; transition: opacity .6s ease; --dim: 1;
           background: linear-gradient(to bottom, rgba(12, 13, 10, calc(.52 * var(--dim))), rgba(12, 13, 10, calc(.7 * var(--dim))) 50%, rgba(12, 13, 10, calc(.52 * var(--dim)))); }
   .on-paper .veil { opacity: 0; }
@@ -374,9 +364,7 @@ if (!/[?&](at|nospin|from)(=|&|$)/.test(location.search) && !matchMedia('(prefer
   .book .b-in { display: block; }
   .book .more { display: inline-block; vertical-align: top; max-width: 0; overflow: hidden; }
   .book.ready .more { transition: max-width .5s cubic-bezier(0, 0, .2, 1); }
-  .book.stack { white-space: normal; text-align: center; } .book.stack .b-in { width: min-content; }
-  .book.stack .more { white-space: nowrap; }      /* (a fix from the live site, 2026-11-26: the hidden words wrapped and pushed "Book" to the tile's edge) */
-       /* a phone's tile: "Book" over its arrow */
+  .book.stack { white-space: normal; text-align: center; } .book.stack .b-in { width: min-content; }      /* a phone's tile: "Book" over its arrow */
   .book.stack:focus-visible { white-space: nowrap; } .book.stack:focus-visible .b-in { width: auto; }      /* opened from the keyboard, all of it on one line */
   /* As it opens, the pictures make room for it and stay side by side (2026-11-25, the user: "the images should move as well and stay next to each other"; it opened over
      them before: before-book-push.html): the row grows and moves back by half as much, so it grows the same either side and its middle stays in the middle of the window.
@@ -397,111 +385,9 @@ if (!/[?&](at|nospin|from)(=|&|$)/.test(location.search) && !matchMedia('(prefer
   @media (prefers-reduced-motion: reduce) { .book, .book .more { transition: none; } }
   .bare .nav, .bare .foot, .bare .go, .bare .try, .bare .how, .bare .cues, .bare .strip, .bare .book, .bare .footer { display: none !important; }      /* ?bare: the page with no controls, to sit behind mock-ups of other layouts */
   .still * { transition: none !important; }      /* ?still: no fades, for taking pictures of one moment */
-
-  /* ---------- TRIAL (2026-11-29): the walnut set (see "the walnut set" in the script, and tv-set.js). The strip of the work is gone; the set stands behind the wheel
-     and the names turn on its glass. None of this applies without html.tv-set (?noset). */
-  .set { display: none; }
-  .tv-set .set { display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity .6s ease; }
-  .set-on .set { opacity: 1; }      /* it fades in once it has drawn itself (the 3D library takes a moment to arrive) */
-  .tv-set .strip { display: none !important; }
-  .tv-set #media { opacity: var(--out, 0); }      /* a client's site is on the set's glass until it leaves it, growing to the window (the script sets --out) */
-  .tv-set .layer.paper { visibility: hidden; }     /* our own line is the paper round the set: the hero's own */
-  .tv-set .veil { opacity: var(--out, 0) !important; transition: none; }      /* on the glass the set darkens its own picture */
-  .set-on .hero, .set-on .hero.on-paper { --txt: var(--page); }      /* the names are always on the glass: paper, as over a client's site (once the set has drawn itself: ink on our paper till then) */
-  .set-on .hero.on-paper .tail b { color: var(--accent-light); }
-  html.tv-set body.carded .meta { color: var(--grey); }      /* beside the set, the line at the foot stands on our paper */
-  html.tv-set body.carded .nav { color: var(--ink); text-shadow: 0 0 8px var(--page), 0 0 3px var(--page); }
-  html.tv-set body.carded .nav .logo { filter: none; }
-  html.tv-set body.carded .nav .mark { color: var(--accent); }
-  /* Book a free call: on its own under the set, between its legs. It says "Book →" and opens out to all of it when pointed at, as the tile did. */
-  .tv-set .book { display: none !important; }      /* Book is our side of the box at the bottom right now (see stepGo); it stood here, under the set, before */
-  .tv-set .book.was-under-the-set { position: absolute; z-index: 3; left: 50%; top: var(--book-y, 80%); transform: translateX(-50%); width: auto; height: 40px; padding: 0 16px; opacity: 0; font: 500 14px/18px var(--face); }
-  .tv-set .book:hover, .tv-set .book:focus-visible { width: auto; }
-
-  /* The foot with the set (2026-11-29): who trusts us stays on every line, now that the foot always stands on our paper (the user: "the logo ticker can remain now even on
-     clients pages"), and the line in the middle types on its new words, as a caption (see rollText). */
-  /* Into the glass, for Work (2026-11-29, the user picked "A, push in"; see "into the glass" in the script and tv-set.js): our words go first, then the camera goes in.
-     Coming back from Work the page starts inside the glass with our words away, and they come back as the set comes into view. The two pages cross-fade as one leaves. */
-  @view-transition { navigation: auto; }
-  .entering .hero .fade, .entering .cues, .entering .foot, .entering .go, .entering .nav, .entering .glow { opacity: 0 !important; transition: opacity .3s ease !important; pointer-events: none; }
-  .from-work .hero .fade, .from-work .cues, .from-work .foot, .from-work .go, .from-work .nav { opacity: 0 !important; }
-  .from-work .set { transition: none; }
-  .came-back .hero .fade, .came-back .cues, .came-back .foot, .came-back .go, .came-back .nav { transition: opacity .5s ease; }
-  /* the words down the side, on a client's site: each reads on what is right behind it (the script sets data-tone: "light" behind it, so ink; "dark", so paper) */
-  html.tv-set body:not(.on-paper) .nav [data-tone="light"] { color: var(--ink); text-shadow: 0 0 8px rgba(246, 240, 232, .85), 0 0 3px rgba(246, 240, 232, .7); }
-  html.tv-set body:not(.on-paper) .nav .mark[data-tone="light"], html.tv-set body:not(.on-paper) .nav .pages a.here[data-tone="light"] { color: var(--accent); }
-  html.tv-set body:not(.on-paper) .nav .mark[data-tone="light"] .logo { filter: drop-shadow(0 0 4px rgba(246, 240, 232, .8)); }
-  html.tv-set body:not(.on-paper) .nav [data-tone="dark"] { color: var(--page); text-shadow: 0 1px 10px rgba(12, 13, 10, .5); }
-  html.tv-set body:not(.on-paper) .nav .mark[data-tone="dark"], html.tv-set body:not(.on-paper) .nav .pages a.here[data-tone="dark"] { color: var(--accent-light); }
-  html.tv-set body:not(.on-paper) .nav .mark[data-tone="dark"] .logo { filter: drop-shadow(0 1px 6px rgba(12, 13, 10, .5)); }
-  @media (hover: hover) { html.tv-set body:not(.on-paper) .nav .pages a[data-tone="light"]:hover { color: var(--accent); } html.tv-set body:not(.on-paper) .nav .pages a[data-tone="dark"]:hover { color: var(--accent-light); } }
-  /* TRIAL (2026-11-30, the user: "thoughts on having it just be inverse on what the bg is?", then "Try inverse", then "Make inverse default"; ?nav=tone brings back the ink or
-     paper chosen for each word, as it was: before-inversedefault-tv-set.html): the words down the side are the inverse
-     of whatever is behind them, pixel by pixel, in place of choosing ink or paper for each word (see stepTone). Their colour is chosen so that on our paper the inverse is
-     exactly our ink (#F6F0E8 less #261F25 is #D0D1C3); on black they are a pale grey. The browser can only invert the menu as a whole, so our logo is hidden in it and
-     drawn again on top, in our colours, in the same place (see stepKeep). Pointing at a page still rolls its name; there is no colour change, as the colour is the inverse. */
-  .nav-inverse .nav { mix-blend-mode: difference; text-shadow: none !important; }
-  .nav-inverse .nav .pages a, .nav-inverse .nav .pages a:hover, .nav-inverse .nav .pages a.here, .nav-inverse .nav .pages a[data-tone] { color: #D0D1C3 !important; text-shadow: none !important; }
-  .nav-inverse .nav .mark .logo { opacity: 0; }
-  .mark-keep { display: none; }
-  .nav-inverse .mark-keep { display: block; position: fixed; left: 0; top: 0; z-index: 7; pointer-events: none; color: var(--accent); transition: color .5s cubic-bezier(0, 0, .2, 1), opacity .3s ease; }
-  .mark-keep .logo { display: block; width: calc(26px * 223.27 / 348.24); height: 26px; background-color: currentColor;
-                     -webkit-mask: url(assets/logo.svg) center / contain no-repeat; mask: url(assets/logo.svg) center / contain no-repeat; }
-  html.nav-inverse body:not(.on-paper) .mark-keep[data-tone="dark"] { color: var(--accent-light); }
-  html.nav-inverse body:not(.on-paper) .mark-keep[data-tone="dark"] .logo { filter: drop-shadow(0 1px 6px rgba(12, 13, 10, .5)); }
-  html.nav-inverse body:not(.on-paper) .mark-keep[data-tone="light"] .logo { filter: drop-shadow(0 0 4px rgba(246, 240, 232, .8)); }
-  .opening .mark-keep, .entering .mark-keep, .from-work .mark-keep, .all-open .mark-keep { opacity: 0; }
-  /* The narrowest phones, with the set (2026-11-30, checked at 320px, the smallest width the page has to work at): the glass there is about 200px across, narrower than the
-     longest line at 18px ("This is PJ Beauty Supply."), so the sentence is a step smaller, 16px, at 360px and under, and 14px at 340px and under. */
-  @media (max-width: 360px) { html.tv-set { --fs: 16px; } }
-  @media (max-width: 340px) { html.tv-set { --fs: 14px; } }      /* 320px: the glass is about 200px, and the longest line at 16px is 194px, so one step more */
-  /* A phone, with the set (2026-11-30, the user: "for mobile can we have the nav bar on the top and remove clients' stories please"; before-phonetop-tv-set.html): our logo
-     and pages stand along the top, the signpost "Clients' Stories" is gone, and the line at the foot and the button come down to the bottom edge, where the menu was. */
-  @media (max-width: 640px) {
-    .tv-set .nav { top: var(--top); bottom: auto; }
-    .tv-set .cue.up { display: none; }
-    .tv-set .go { bottom: var(--edge-b); }
-    .tv-set .foot { bottom: var(--edge-b); }
-  }
-  /* the Work page, live behind the glass (2026-11-30; see the script). While the set goes in it is seen through the glass only, as then; inside, it is the page, and develops into now. */
-  .inside, .inside-grain { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; margin: 0; display: block; visibility: hidden; pointer-events: none; }
-  .inside { background: var(--paper) var(--page); transition: filter 1.4s cubic-bezier(.2, .7, .2, 1); }
-  .inside-grain { background: url(assets/film-grain.png) 0 0 / 192px 192px; mix-blend-mode: overlay; opacity: .3; animation: film-grain .5s steps(1, end) infinite; transition: opacity 1.4s cubic-bezier(.2, .7, .2, 1); }
-  html.going-in .inside, html.going-in .inside-grain, html.inside .inside, html.inside .inside-grain { visibility: visible; }
-  html.going-in .inside { filter: saturate(.8) contrast(.88) brightness(1.04) sepia(.08); }
-  html.inside .inside { pointer-events: auto; }
-  html.inside .inside-grain { opacity: 0; }
-  html.inside .set { opacity: 0; transition: opacity .35s ease; }
-  .tv-set .foot .trust { display: flex; }
-  .tv-set:not(.logos-colour) .trust .belt img { filter: url(#logo-grain); }      /* black and white, with a little grain (see #logo-grain) */
-  .tv-set .foot .meta { justify-self: center; text-align: center; }
-  @media (max-width: 640px) { html.tv-set body:not(:has(.go.off)) .foot .meta { justify-self: start; text-align: left; margin-right: 132px; } }      /* a phone: a client's line stands beside their button, clear of it */
-  .cap .ch { opacity: 0; animation: cap-on 1ms steps(1, end) forwards; }      /* each letter comes up at its turn (the script sets the delay), all at once, as a caption's do */
-  @keyframes cap-on { to { opacity: 1; } }
-  /* The button at the bottom right with the set: a box that turns with the wheel (see stepGo). Each side wears that client's colour; a side tipping away darkens. */
-  .go .prism { display: none; }
-  .tv-set .go { padding: 0; background: none; perspective: 520px; }
-  .tv-set .go > .long, .tv-set .go > .short { display: none !important; }
-  .tv-set .go .prism { display: block; position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transform: translateZ(-24px); }
-  .tv-set .go .face { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 0 22px; white-space: nowrap; backface-visibility: hidden;
-                      background: var(--c); color: var(--ci); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ci) 20%, transparent); }
-  .tv-set .go .face i { position: absolute; inset: 0; background: #0C0D0A; opacity: var(--sh, 0); pointer-events: none; }
-  .tv-set .go .face.probe { position: absolute; inset: auto; visibility: hidden; width: auto; }
 </style>
 </head>
 <body class="on-paper">
-<!-- TRIAL (2026-11-29, the user: "can we make our logo tickers black and white w a lil graininess to see what it looks like"): the logos in the ticker are the black versions our old
-     site's ticker used, printed from our ink to our paper as the set's then pictures are, with a fine grain that lies only on the logos. ?logos=colour shows them in their own colours. -->
-<svg width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false"><filter id="logo-grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-  <feColorMatrix in="SourceGraphic" type="saturate" values="0" result="grey"/>
-  <feComponentTransfer in="grey" result="hard"><feFuncR type="linear" slope="1.25" intercept="-0.12"/><feFuncG type="linear" slope="1.25" intercept="-0.12"/><feFuncB type="linear" slope="1.25" intercept="-0.12"/></feComponentTransfer>
-  <feComponentTransfer in="hard" result="inked"><feFuncR type="linear" slope="0.816" intercept="0.149"/><feFuncG type="linear" slope="0.819" intercept="0.122"/><feFuncB type="linear" slope="0.765" intercept="0.145"/></feComponentTransfer>
-  <feTurbulence type="fractalNoise" baseFrequency="0.95" numOctaves="2" seed="11" stitchTiles="stitch" result="noise"/>
-  <feColorMatrix in="noise" type="matrix" values=".33 .33 .33 0 0  .33 .33 .33 0 0  .33 .33 .33 0 0  0 0 0 0 1" result="mono"/>
-  <feComponentTransfer in="mono" result="grain"><feFuncR type="linear" slope="0.9" intercept="0.05"/><feFuncG type="linear" slope="0.9" intercept="0.05"/><feFuncB type="linear" slope="0.9" intercept="0.05"/></feComponentTransfer>
-  <feComposite in="inked" in2="grain" operator="arithmetic" k1="0" k2="1" k3="0.3" k4="-0.15" result="grained"/>      <!-- the grain, a little lighter and darker everywhere, the dark lines too -->
-  <feComposite in="grained" in2="SourceAlpha" operator="in"/>
-</filter></svg>
 
 <nav class="nav" aria-label="Main">
   <a class="mark" href="#" id="home" aria-label="CYStudios, home"><img class="logo" src="assets/logo.svg" alt="" width="18" height="26"></a>
@@ -514,11 +400,10 @@ if (!/[?&](at|nospin|from)(=|&|$)/.test(location.search) && !matchMedia('(prefer
 <a class="go off" id="go" href="#"><span class="long"></span><span class="short"></span></a>
 
 <main class="hero on-paper" id="hero" aria-label="We are CYStudios.">
-  <canvas class="set" id="set" aria-hidden="true"></canvas>      <!-- the walnut set (tv-set.js), under the sites, so a site leaving its glass grows over it -->
   <div id="media" aria-hidden="true"></div>
   <div class="veil" aria-hidden="true"></div>
   <h1 class="sr-only" id="said" aria-live="polite">We are CYStudios.</h1>
-  <div class="fade" id="lineFade"><div class="line" id="line" aria-hidden="true" style="visibility: hidden"><!-- (shown once it is laid out: see layout) -->
+  <div class="fade" id="lineFade"><div class="line" id="line" aria-hidden="true">
     <div class="lead" id="lead"><span class="say">We are</span><span class="say">This is</span><span class="say">This is</span></div>
     <div class="roll" id="roll"></div>
     <span class="tail" id="tail"><b>.</b></span>
@@ -551,8 +436,6 @@ const LOOKS = !THEN && document.documentElement.dataset.brand === 'tv' && docume
 // the photo should be as sharp as we have it, so with our look on, the sites play from films recorded at twice the pixels (screenshots/tool/scroll-clip.mjs --hd;
 // the phone films at three times). ?hd=0 plays the old ones.
 const HD = LOOKS && q.get('hd') !== '0' ? '-hd' : '', FILMS = `assets/clips${HD}`;
-// TRIAL (2026-11-29): the walnut set. See "the walnut set" below the card.
-let SET = document.documentElement.classList.contains('tv-set');
 const GRAIN = new Image(); if (LOOKS) { GRAIN.onload = () => printStrip(); GRAIN.src = 'assets/film-grain.png'; }      // our grain, for then drawn on the strip (see thenPicture)
 // The paper is hanji: long mulberry fibres over a soft cloud (assets/hanji.png and hanji-cloud.png, made by screenshots/tool/hanji.mjs).
 // ?paper=grain shows the dust-fleck grain it had before, for comparing (paper-compare.html).
@@ -626,13 +509,9 @@ function layout() {
   // Our name itself, "CYStudios", stands in the very middle of the window (2026-11-25, the user: "centering CYStudios in the center viewport not We are CYStudios";
   // the whole sentence was centred just before: before-narrow-centre.html), so "We are" sits to its left. It is on the same middle line as "Clients' Stories" and the strip.
   const furthest = leadW + gap + longest + tailW;
-  // with the set, the sentence must stay on its glass (2026-11-30, checked at 320px): the longest line is kept 8px inside it, which on the narrowest phones moves it a few px
-  // off the very middle; elsewhere, inside the window
-  const gl = SET ? (() => { const b = setBox(), w = b.S * 1.34; return { l: b.cx - w / 2 + 8, r: b.cx + w / 2 - 8 }; })() : { l: 16, r: innerWidth - 16 };
-  const left = clamp(innerWidth / 2 - (leadW + gap + widthOf(US.label) / 2), gl.l, Math.max(gl.l, gl.r - furthest));
+  const left = clamp(innerWidth / 2 - (leadW + gap + widthOf(US.label) / 2), 16, Math.max(16, innerWidth - 16 - furthest));
   rollX = leadW + gap; line.style.left = `${left}px`; lead.style.width = `${leadW}px`; roll.style.left = `${rollX}px`; roll.style.width = `${longest}px`;
   line.dataset.gap = gap; fitHalf(); layoutStrip();
-  line.style.visibility = '';      // laid out: it can show now (a fix from the live site, 2026-11-26)
 }
 // How many names show each side of the line: four, fewer if the list is short (so none appears twice) or the window is too short to hold them between the bar and the bottom row.
 const reach = (h) => Math.sin(h * STEP) * (pitch / STEP) + lh;
@@ -679,7 +558,7 @@ const trust = document.getElementById('trust'), belt = document.getElementById('
   let one = 0;
   for (let copy = 0; copy < 3; copy++) TRUST.forEach(([file, name, shape, ink]) => {
     const im = new Image(), w = Math.sqrt(LOGO_AREA * shape), h = Math.sqrt(LOGO_AREA / shape);      // the same area for every logo: a wide one is lower, a squarer one taller
-    im.src = `assets/old-logos/${SET && !document.documentElement.classList.contains('logos-colour') ? '' : 'colour/'}${file}.png`;      // with the set, the black versions our old site's ticker used (in black and white, with grain: see #logo-grain) im.decoding = 'async'; im.alt = copy ? '' : name; if (copy) im.setAttribute('aria-hidden', 'true');
+    im.src = `assets/old-logos/colour/${file}.png`; im.decoding = 'async'; im.alt = copy ? '' : name; if (copy) im.setAttribute('aria-hidden', 'true');
     im.style.width = `${w.toFixed(1)}px`; im.style.height = `${h.toFixed(1)}px`; im.style.opacity = ink; belt.append(im);
     if (!copy) one += w + 28;
   });
@@ -698,7 +577,7 @@ const thumbs = CLIENTS.map((c) => {
   return b;
 });
 // the middle tile is Book a free call (2026-11-25, the user's request): it takes the fifth picture's place, so the strip is still nine across, four either side of it
-const BOOK_AT = Math.floor(thumbs.length / 2); thumbs.splice(BOOK_AT, 1)[0].remove(); if (!SET) strip.insertBefore(bookBtn, thumbs[BOOK_AT]);      // with the set, Book stands on its own under it
+const BOOK_AT = Math.floor(thumbs.length / 2); thumbs.splice(BOOK_AT, 1)[0].remove(); strip.insertBefore(bookBtn, thumbs[BOOK_AT]);
 // the face's own measures at a size, as the page lays it out: how far it reaches above and below the baseline, and how tall its capitals are
 const lettersAt = new Map(), letterPen = document.createElement('canvas').getContext('2d');
 function letters(fs) {
@@ -717,7 +596,6 @@ function placeOurStory() {
 }
 // its size and place: a row about half the window across (the whole width on a phone), centred, under the wheel below our sentence (see STRIP_GAP)
 function layoutStrip() {
-  if (SET) { placeSet(); return; }      // no strip with the set
   const W = innerWidth, H = innerHeight, { SW, tw, th } = stripSize();
   const top = 2 * Math.round((H / 2 + below(half) + STRIP_GAP) / 2);      // under the wheel, to the even pixel (36px under our sentence's baseline before the wheel went round again: before-full-wheel.html)
   strip.style.left = `${Math.round((W - SW) / 2)}px`; strip.style.top = `${top}px`; hero.style.setProperty('--strip-end', `${Math.round(top + th)}px`);
@@ -726,13 +604,12 @@ function layoutStrip() {
   const inner = bookBtn.querySelector('.b-in'), more = bookBtn.querySelector('.more');
   bookBtn.style.setProperty('--rest-w', `${tw}px`); bookBtn.style.height = `${th}px`; bookBtn.classList.remove('stack');
   const fits = [14, 12, 10].some((fs) => { bookBtn.style.fontSize = `${fs}px`; bookBtn.style.lineHeight = `${fs + 4}px`; return inner.getBoundingClientRect().width + 12 <= tw; });
-  const stack = !fits && th >= 2 * 16 + 8;      // "Book" over its arrow needs two lines; a tile too low for them has "Book →" on one line at 10px (a fix from the live site, 2026-11-26)
-  if (!fits) { const fs = stack ? 12 : 10; bookBtn.style.fontSize = `${fs}px`; bookBtn.style.lineHeight = `${fs + 4}px`; }
+  if (!fits) { bookBtn.style.fontSize = '12px'; bookBtn.style.lineHeight = '16px'; }
   const moreW = Math.ceil(more.scrollWidth), openW = 2 * Math.ceil((inner.getBoundingClientRect().width + moreW + 32) / 2);      // all of it on one line, 16px clear each side, to the even pixel
   bookBtn.style.setProperty('--more-w', `${moreW}px`); bookBtn.style.setProperty('--open-w', `${Math.max(openW, tw)}px`);
   strip.style.setProperty('--grow', `${Math.max(openW, tw) - tw}px`);      // how much longer the row is while it is open
   thumbs.forEach((b, i) => { const far = Math.abs((i < BOOK_AT ? i : i + 1) - BOOK_AT); b.style.setProperty('--d', `${(far - 1) * 60}ms`); });      // the two beside it develop first
-  bookBtn.classList.toggle('stack', stack);
+  bookBtn.classList.toggle('stack', !fits);
   if (!bookBtn.classList.contains('ready')) requestAnimationFrame(() => requestAnimationFrame(() => bookBtn.classList.add('ready')));
   hero.style.setProperty('--say-end', `${Math.round(top + th)}px`); placeOurStory();
   thumbs.forEach((b) => { b.style.width = `${tw}px`; b.style.height = `${th}px`; b._w = tw; b._h = th; const src = poster(b.c); if (b.im.getAttribute('src') !== src) b.im.src = src; });
@@ -793,17 +670,17 @@ function stopIntro() { if (intro) { intro = null; goal = rest = Math.round(at); 
 // then a long settle: about two thirds of the way in the first 50ms (steeper since 2026-11-25; the first curve, .1 .9 .15 1, in before-steeper.html). (Dropping in out of a blur, from the logo down, before: before-pushed-in.html.)
 const INTRO = +q.get('introdur') || 2300;
 function arrive() {
-  opening = false; document.body.classList.remove('opening'); document.documentElement.classList.remove('opening');
+  opening = false; document.body.classList.remove('opening');
   if (REDUCED) return;
   const nav = document.querySelector('.nav'), W = innerWidth, H = innerHeight, side = W > 900, STEEP = 'cubic-bezier(.02, 1, .05, 1)', STEP = +q.get('pushstep') || 90, OUT = 12, TIME = 1400;      // a little slower since 2026-11-25 (1s and 70ms apart before: before-slower-push.html)
   const from = { left: (r) => `${-(r.right + OUT)}px 0`, right: (r) => `${W - r.left + OUT}px 0`, top: (r) => `0 ${-(r.bottom + OUT)}px`, bottom: (r) => `0 ${H - r.top + OUT}px` };
-  const ours = side ? 'left' : SET && W <= 640 ? 'top' : 'bottom';      // with the set, a phone's menu stands along the top, so it comes in from there
-  const items = [[nav.querySelector('.mark'), ours], ...[...nav.querySelectorAll('.pages a')].map((a) => [a, ours]), ...(SET || document.querySelector('.foot').classList.contains('ours') ? [[trust, 'bottom'], [meta, 'bottom']] : [[meta, 'bottom']]), [cues.querySelector('.cue.right'), 'right'], [cues.querySelector('.cue.up'), 'top'], ...(SET ? [[bookBtn, 'bottom']] : [])];
+  const ours = side ? 'left' : 'bottom';
+  const items = [[nav.querySelector('.mark'), ours], ...[...nav.querySelectorAll('.pages a')].map((a) => [a, ours]), ...(document.querySelector('.foot').classList.contains('ours') ? [[trust, 'bottom'], [meta, 'bottom']] : [[meta, 'bottom']]), [cues.querySelector('.cue.right'), 'right'], [cues.querySelector('.cue.up'), 'top']];
   items.forEach(([el, edge], i) => {
     const r = el && el.getBoundingClientRect(); if (!r || !r.width) return;      // (the line is not shown on a very short window)
     el.animate([{ translate: from[edge](r) }, { translate: '0 0' }], { duration: TIME, delay: i * STEP, easing: STEEP, fill: 'backwards' });
   });
-  if (!SET) formStrip(items.length * STEP);      // and last the strip of the work prints itself, in pixels, one picture after another
+  formStrip(items.length * STEP);      // and last the strip of the work prints itself, in pixels, one picture after another
 }
 // the stills the opening shows (the films' first frames), so each site is there when its name crosses the line; it waits for them at most 1.5 seconds
 function readyPreviews() {
@@ -812,33 +689,13 @@ function readyPreviews() {
 }
 
 // what changes when a new name reaches the line
-// TRIAL (2026-11-29, with the set): the line at the foot is the set's caption. When the channel changes its old words clear at once, a beat later the new ones type on
-// letter by letter, as subtitles come up on a broadcast. The user picked this ("1, captions") from four written ideas, wanting it "to slightly differ from the roll" that the
-// menu and the box at the bottom right use (the roll it had just before: before-captions-tv-set.html). A short line types on at 26ms a letter; a long one, faster, so
-// none takes more than about 0.7 seconds. The whole line is laid out first and its letters are shown one by one, so the words never shift as they type, and what is read
-// aloud is the whole line at once. With less motion asked for, the words simply change.
-let shownAt = null;
-function rollText(el, text) {
-  if (el.dataset.text === text) return; const first = el.dataset.text === undefined; el.dataset.text = text;
-  el.textContent = '';
-  const said = document.createElement('span'); said.className = 'sr-only'; said.textContent = text;
-  const seen = document.createElement('span'); seen.className = 'cap'; seen.setAttribute('aria-hidden', 'true');
-  if (first || REDUCED) seen.textContent = text;
-  else {
-    const per = Math.min(26, 700 / Math.max(1, text.length)), BEAT = 90;      // a beat of nothing, then the letters
-    [...text].forEach((ch, i) => { const c = document.createElement('span'); c.className = 'ch'; c.textContent = ch; c.style.animationDelay = `${Math.round(BEAT + i * per)}ms`; seen.append(c); });
-  }
-  el.append(said, seen);
-}
 function show(e) {
   const says = e.us ? 'We are CYStudios.' : `This is ${e.name}.`;
-  shown = e; hero.setAttribute('aria-label', says); said.textContent = says; foot.classList.toggle('ours', !!e.us); paint();      // our own line: who trusts us
-  const c = Math.round(at), dir = shownAt === null ? 0 : Math.sign(c - shownAt) || 1; shownAt = c;
-  if (SET) rollText(meta, e.sub); else meta.textContent = e.sub;
+  shown = e; hero.setAttribute('aria-label', says); said.textContent = says; meta.textContent = e.sub; foot.classList.toggle('ours', !!e.us); paint();      // our own line: who trusts us
   if (THEN || LOOKS) thenAndNow(e);
 }
 // PROTOTYPE, ?then: each site behind a name is the past (black and white) until the wheel has rested on it for THEN_REST, then it develops into the present (colour)
-let thenTimer = 0; const THEN_REST = +q.get('thenrest') || (SET ? (+q.get('wait') || 1200) + 40 : LOOKS ? 1000 : 700);      // with the set, a site stays then while it is on the glass, and develops as it leaves it      // with the TV looks, it develops just before the card grows (WAIT), so it develops as it grows
+let thenTimer = 0; const THEN_REST = +q.get('thenrest') || (LOOKS ? 1000 : 700);      // with the TV looks, it develops just before the card grows (WAIT), so it develops as it grows
 function thenAndNow(e) {
   clearTimeout(thenTimer); CLIENTS.forEach((c) => c.layer.classList.remove('now')); media.classList.add('past');
   if (e.us) return;
@@ -848,8 +705,7 @@ function thenAndNow(e) {
 // On our own line, or on the roll of all clients (which is our own paper), there is none: Contact is in the bar. (It said "Contact →" there before: before-gradient-bar.html.)
 function paint() {
   const e = allOpen ? US : shown; if (!e) return;
-  go.classList.toggle('off', SET ? allOpen : !!e.us);      // with the set, our own line has its button too: Book a free call (see stepGo)
-  if (SET && e.us && !allOpen) { go.href = bookBtn.href; go.target = '_blank'; go.rel = 'noopener'; go.setAttribute('aria-label', 'Book a free call (opens in a new tab)'); }
+  go.classList.toggle('off', !!e.us);
   if (!e.us) {      // on our line it keeps the last client's words and colour while it sinks away
     goLong.innerHTML = `Visit ${e.name}’s site <span class="arw ne">→</span>`; goShort.innerHTML = 'Visit site <span class="arw ne">→</span>';      // the one arrow, up and to the right
     go.href = e.url; go.target = '_blank'; go.rel = 'noopener'; go.setAttribute('aria-label', `Visit ${e.name}’s site (opens in a new tab)`);
@@ -979,7 +835,6 @@ function frame(now) {
   const n0 = list.length, off0 = at - list.indexOf(US), cueO = opening || allOpen ? 0 : clamp(1 - Math.abs(off0 - n0 * Math.round(off0 / n0)) * 1.6, 0, 1);      // the signposts: only on our own line (however many times the wheel has gone round)
   if (Math.abs(cueO - cueShown) > 0.001) { cueShown = cueO; cues.style.opacity = strip.style.opacity = cueO.toFixed(3); strip.style.pointerEvents = cueO > 0.5 ? 'auto' : 'none'; bookBtn.tabIndex = cueO > 0.5 ? 0 : -1; if (ourStory) { ourStory.style.pointerEvents = strip.style.pointerEvents; ourStory.tabIndex = bookBtn.tabIndex; } }      // and the strip of the work
   stepCard(dt, now);
-  if (SET) { tune(now, cueO); stepGo(dt); stepInside(now); stepTone(now); stepKeep(); }
   if (opening && !intro && (behind !== US || US.p >= 1)) arrive();      // settled on our own line with our paper whole, or stopped on a client by the visitor
   if (allOpen || flying) stepBig(dt);
   requestAnimationFrame(frame);
@@ -1091,11 +946,10 @@ function stepCard(dt, now) {
   const still = !intro && !drag && !allOpen && !flying && shown && !shown.us && behind === shown && shown.p >= 1
     && at === goal && Number.isInteger(goal) && now - wheeling > 110;
   if (!still) C.calm = now;
-  const grow = still && !entering && now - C.calm >= WAIT, ours = allOpen || !behind || (!!behind.us && !SHEET.on) || !!intro;      // no card while the opening roll runs: each site fills the window
+  const grow = still && now - C.calm >= WAIT, ours = allOpen || !behind || (!!behind.us && !SHEET.on) || !!intro;      // no card while the opening roll runs: each site fills the window
   C.g = STILL ? +grow : clamp(C.g + (grow ? dt / GROW : -dt / BACK), 0, 1);
   C.u = STILL || REDUCED ? +ours : clamp(C.u + (ours ? dt : -dt) / BACK, 0, 1);
   if (q.has('grown')) C.g = clamp(+q.get('grown'), 0, 1);      // for checking: ?grown=0.5 holds the card half grown (with ?at= for a client)
-  if (SET) { stepSet(); return; }      // with the set, the card is its glass
   if (MID !== null && behind && !behind.us) { behind.from = true; behind.p = MID; behind.rising = false; US.p = 1; US.layer.style.opacity = 1; US.layer.style.zIndex = -1; behind.o = smooth(clamp(MID * 3, 0, 1)); behind.layer.style.opacity = behind.o; }      // for checking: ?mid=0.4 holds a site part way out of the sheet
   // k is how much of the paper margin shows: all of it on a card, none once a client's site has grown, and none on All Work
   const g = C.g, e = REDUCED ? +(g >= 1) : inOut(g), k = (1 - e) * (1 - smooth(C.u)), words = 1 - smooth(clamp(g * 2, 0, 1)), b = C.box;      // with less motion asked for, the words fade and the card simply changes size
@@ -1112,8 +966,7 @@ function stepCard(dt, now) {
   const inCard = showIn(card, true);
   CLIENTS.forEach((c) => {
     const R = rising.includes(c) ? mixRect(C.tiles.get(c), card, REDUCED ? 1 : inOut(c.p)) : null, v = R ? showIn(R, true) : inCard;
-    c.rect = R || card; if (c !== behind && c.p <= 0) return;      // only the sites on screen are moved (a fix from the live site, 2026-11-26: after a few clients the card stuttered)
-    c.layer.style.transform = v.tf; c.layer.style.clipPath = v.clip;
+    c.rect = R || card; c.layer.style.transform = v.tf; c.layer.style.clipPath = v.clip;
   });
   // the site under the sentence: the highest in the pile that is mostly there and reaches the middle of the window. Over it the sentence is paper on the dim, which covers
   // only that site, where it is; with no site under it, the sentence is ink on our paper.
@@ -1135,236 +988,6 @@ function stepCard(dt, now) {
   document.body.classList.toggle('carded', g < 0.3);      // until the growing card's edge reaches the words down the side, they stand on paper
 }
 addEventListener('resize', cardBox);
-
-// ---------- TRIAL (2026-11-29): the walnut set. The user: "can we try an exploration of removing the line of photos. and replacing it with a hyperrealistic 3d retro tv
-// like the ones in the screenshots behind the scroll wheel in the homepage? and in the tv we will be playing clips". Of three sets written up, they picked "1, walnut".
-// The set is drawn in 3D by tv-set.js (Three.js; our own model, none of the screenshots is used). It stands behind the wheel with its glass where the sentence is, so
-// the names turn on its screen, like the list a television shows as you turn the dial. The page tells it, through TVSTATE, what is on the line and how far the wheel has turned:
-//   - the wheel is its channel dial: the dial on the set turns with it, one stop a name, and the glass flashes snow between channels;
-//   - a client on the line: their film is on the glass as then (grain, TV). After the pause their site leaves the glass and grows to the window, clear: now;
-//   - our own line: the set goes through the nine films in turn, SURF ms each, so our channel shows our work;
-//   - the names on the glass are paper on a veil, as they are over a client's site, and go no further than the glass.
-// Book a free call was the strip's middle tile; with no strip, it stands on its own under the set, between its legs.
-const lineFade = document.getElementById('lineFade');
-window.TVSTATE = { channel: null, at: 0, n: 10, dim: 1, power: 1, quiet: REDUCED, box: null };
-// what the glass shows for a client: their film (the same one the page shows), and until it has a frame, a still of it at the ordinary size, which is plenty for the glass
-window.TVSOURCE = (key) => {
-  if (key === '@inside') return { el: null, live: true };      // the Work page itself, live behind the glass (see "the Work page, live behind the glass")
-  if (key === '@work') return { el: null, still: TALL ? 'assets/set/work-view-phone.jpg' : 'assets/set/work-view.jpg', portal: true };      // the Work page, seen through the glass (a still of its first view)
-  const c = CLIENTS.find((x) => x.file === key); return c ? { el: c.layer, still: TALL ? `assets/clips-phone/${c.file}.jpg` : `assets/clips/${c.file}.jpg` } : null;
-};
-window.TVSET_FAIL = () => {      // no 3D here, or the library did not load: the page as it was, with the strip
-  if (!SET) return; SET = false; document.documentElement.classList.remove('tv-set');
-  strip.insertBefore(bookBtn, thumbs[BOOK_AT]); bookBtn.style.opacity = ''; bookBtn.style.pointerEvents = '';
-  lineFade.style.clipPath = ''; hero.style.removeProperty('--out'); C.drawn = ''; layout();
-};
-// The glass is S px tall, its middle on the sentence (the middle of the window). Since the glass took the whole front (2026-11-29, the user: "I would like the actual screen
-// to be bigger"; the first set is in before-bigger-tv-set.html) the set reaches 0.70 S above that to its top, 1.42 S to the tip of its long aerial (which stands at the right,
-// clear of the signpost at the top), 0.75 S below to the cabinet's foot and 1.03 S to its own feet (1.17 before the legs were shortened, the same day); turned a little,
-// it reaches 1.1 S to the left, where its side shows.
-// It is as large as fits, up to 380px of glass. On a phone it is turned less, so it can be larger in the narrow window.
-function setBox() {
-  const W = innerWidth, H = innerHeight, phone = W <= 640, yaw = phone ? 0.08 : 0.17, left = 0.87 + 1.45 * Math.sin(yaw);
-  const foot = phone ? (W <= 340 ? 146 : 124) : W <= 900 ? 128 : 84, crown = phone ? 72 : 24;      // a phone's menu stands along the top (2026-11-30), so the aerials keep clear of it there
-  if (phone) {      // a phone: the set fills the room between our menu at the top and the foot, and only if it must, stands a little off the sentence's line (still round it)
-    const top = 70, bottom = H - foot, S = 2 * Math.round(Math.max(120, Math.min((bottom - top) / 2.45, (W / 2 - 8) / left, 380)) / 2);      // (on the narrowest, our line's foot is four lines: hence the taller foot there)
-    return { cx: W / 2, cy: clamp(H / 2, top + 1.42 * S, Math.max(top + 1.42 * S, bottom - 1.03 * S)), S, yaw };
-  }
-  const S = Math.max(120, Math.min((H / 2 - foot) / 1.03, (H / 2 - crown) / 1.42, (H / 2 - 76) / 0.7, (W / 2 - 8) / left, 380));
-  return { cx: W / 2, cy: H / 2, S: 2 * Math.round(S / 2), yaw };
-}
-function setRect() { const b = TVSTATE.box || setBox(), w = b.S * 1.34; return { x: b.cx - w / 2, y: b.cy - b.S / 2, w, h: b.S, rad: b.S * 0.15 }; }      // until the set has measured itself
-function placeSet() {
-  TVSTATE.box = setBox(); C.drawn = '';
-  // under the cabinet, between the legs, where there is room for it (60px); where there is not (a phone), just under the set's feet
-  const b = TVSTATE.box, under = b.cy + 0.75 * b.S, room = 0.28 * b.S, y = room >= 60 ? under + (room - 40) / 2 : under + room + 12;
-  bookBtn.style.setProperty('--book-y', `${2 * Math.round(y / 2)}px`);
-  bookBtn.style.setProperty('--more-w', `${Math.ceil(bookBtn.querySelector('.more').scrollWidth)}px`);
-  if (!bookBtn.classList.contains('ready')) requestAnimationFrame(() => requestAnimationFrame(() => bookBtn.classList.add('ready')));
-}
-// the card is the glass: while you choose, a client's site is on the set (drawn there by the set, as then); once you have stopped on them, it leaves the glass and grows to the window
-function stepSet() {
-  const W = innerWidth, H = innerHeight, g = C.g, e = REDUCED ? +(g >= 1) : inOut(g), words = 1 - smooth(clamp(g * 2, 0, 1));
-  // On a phone our menu stands along the top (2026-11-30), where every site has its own menu too, so there a site grows to fill the window below ours, and our menu stands
-  // on a strip of our paper above it rather than tangled in theirs.
-  const top = W <= 640 ? Math.round(nav.getBoundingClientRect().bottom + 8) : 0;
-  const G = (window.TVSET && window.TVSET.rect) || setRect(), card = mixRect(G, { x: 0, y: top, w: W, h: H - top, rad: 0 }, e);
-  const out = g > 0.0005 ? smooth(clamp(g / 0.12, 0, 1)) : 0;      // the site takes the picture's place on the glass in the first part of the way
-  const key = [card.x, card.y, card.w, card.h, words, out].map((v) => v.toFixed(2)).join() + (behind ? behind.label : '');      // (a new site behind redraws, as only the sites on screen are moved)
-  if (key === C.drawn) return; C.drawn = key;
-  hero.style.setProperty('--out', out.toFixed(3));
-  const clip = `inset(${px2(card.y)} ${px2(W - card.x - card.w)} ${px2(H - card.y - card.h)} ${px2(card.x)} round ${px2(card.rad)})`, v = showIn(card, true);
-  CLIENTS.forEach((c) => { c.rect = card; if (c !== behind && c.p <= 0) return; c.layer.style.transform = v.tf; c.layer.style.clipPath = v.clip; });      // only the sites on screen (as the live fix of 2026-11-26)
-  if (LOOKS) media.style.setProperty('--card', clip);
-  veil.style.setProperty('--dim', words.toFixed(3)); veil.style.clipPath = clip;
-  lineFade.style.clipPath = clip;      // the names are on the glass, and go no further
-  line.style.opacity = words < 1 ? words.toFixed(3) : ''; foot.style.opacity = words < 1 ? words.toFixed(3) : ''; line.style.pointerEvents = words < 0.5 ? 'none' : '';
-  foot.style.translate = go.style.translate = nav.style.translate = mark.style.translate = ''; go.style.borderRadius = ''; C.lift = 0;
-  document.body.classList.toggle('carded', g < 0.3);
-}
-// TRIAL (2026-11-29, with the set; the user: "for the buttons switching on the bottom right can we have it look like a 3d rectangle only when scrolling"): the button at the
-// bottom right is a box with a client on each side, and it turns with the wheel. A name coming up from below brings its button up from below, round the box, so while
-// the wheel turns you see two sides of it at once, one tipping away and darkening as the next comes round. Once the wheel stops, only the front faces you, square on: a flat
-// button again. Our own side is Book a free call, in our indigo (2026-11-29, the user: "can we move book to be the button on the homepage where all the buttons are in the
-// 3d rectangle"; it stood under the set before, and the side was empty: before-bookbox-tv-set.html). Each side is as wide as its own words;
-// the box changes its width as it turns. It turns with the wheel, a touch behind it, so a quick flick still shows it turning.
-const GO = { a: null, faces: [], w: new Map(), wide: null };
-const prism = document.createElement('span'); prism.className = 'prism'; prism.setAttribute('aria-hidden', 'true'); go.append(prism);
-for (let k = 0; k < 3; k++) { const f = document.createElement('span'); f.className = 'face'; f.innerHTML = '<span class="long"></span><span class="short"></span><i></i>'; prism.append(f); GO.faces.push(f); }
-function faceWidth(e) {      // how wide this client's side is, measured in the button's own words (long or short, as the window allows)
-  const wide = innerWidth > 900; if (GO.wide !== wide) { GO.wide = wide; GO.w.clear(); }
-  if (!GO.w.has(e)) { const p = GO.faces[0].cloneNode(true); p.removeAttribute('style'); p.classList.add('probe'); dress(p, e); prism.append(p); GO.w.set(e, p.offsetWidth); p.remove(); }
-  return GO.w.get(e);
-}
-function dress(f, e) {
-  if (e.us) {      // our own side: Book a free call, in our indigo with paper words
-    f.querySelector('.long').innerHTML = 'Book a free call <span class="arw ne">→</span>'; f.querySelector('.short').innerHTML = 'Book a call <span class="arw ne">→</span>';
-    f.style.setProperty('--c', 'var(--accent)'); f.style.setProperty('--ci', 'var(--on-accent)'); f._e = e; return;
-  }
-  f.querySelector('.long').innerHTML = `Visit ${e.name}’s site <span class="arw ne">→</span>`; f.querySelector('.short').innerHTML = 'Visit site <span class="arw ne">→</span>';
-  f.style.setProperty('--c', e.tint); f.style.setProperty('--ci', e.on === 'ink' ? 'var(--ink)' : 'var(--page)'); f._e = e;
-}
-function stepGo(dt) {
-  GO.a = GO.a === null || REDUCED ? at : GO.a + (at - GO.a) * (1 - Math.exp(-dt * 13));
-  const a = GO.a, c = Math.round(a), i0 = Math.floor(a), fr = a - i0;
-  GO.faces.forEach((f, k) => {
-    const i = c + k - 1, e = entryAt(i), d = i - a;
-    if (!e || Math.abs(d) >= 1) { f.style.visibility = 'hidden'; return; }
-    if (f._e !== e) dress(f, e);
-    f.style.visibility = ''; f.style.transform = `rotateX(${(-d * 90).toFixed(2)}deg) translateZ(24px)`; f.style.setProperty('--sh', (Math.abs(d) * 0.45).toFixed(3));
-  });
-  const ea = entryAt(i0), eb = entryAt(i0 + 1), wa = ea ? faceWidth(ea) : null, wb = eb ? faceWidth(eb) : null;
-  const w = wa === null ? wb : wb === null ? wa : wa + (wb - wa) * fr;
-  if (w) go.style.width = `${w.toFixed(1)}px`;
-}
-addEventListener('resize', () => { GO.w.clear(); });
-// ---------- into the glass, for Work (2026-11-29, the user: "you know the screen expand animation. Can we kind of do the opposite of that when someone clicks on work so we
-// enter the screen?"; of three ways written up they picked "A, push in"). A client's site comes out of the glass to us; to see our work, we go into the glass.
-// Pressing Work: our words fade, the set tunes to the Work page (seen through the glass at its own size, as if it stood behind it), and the camera goes in until the glass is
-// the window; then the Work page opens (work.html?from=set), still as then, and develops into now. Only Work goes through the screen: it is where the work lives.
-// Coming back from Work (tv-set.html?from=work) it starts inside the glass and comes back out, and our words come back as the set comes into view. A site already grown
-// to the window goes back to its card first. With less motion asked for, Work simply opens.
-let entering = false;
-const FROM_WORK = SET && q.get('from') === 'work';
-if (FROM_WORK) { TVSTATE.startInside = true; TVSTATE.hold = '@work'; TVSTATE.onOut = () => { document.documentElement.classList.add('came-back'); document.documentElement.classList.remove('from-work'); };
-                 history.replaceState(null, '', location.pathname + location.search.replace(/[?&]from=work/, '').replace(/^&/, '?')); }
-document.getElementById('see').addEventListener('click', (ev) => {
-  if (!SET || REDUCED || !window.TVSET || !window.TVSET.enter || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button) return;      // a new tab, or no set: the plain link
-  ev.preventDefault(); if (entering) return; entering = true; stopIntro(); stir();
-  try { sessionStorage.setItem('cys-via-set', '1'); } catch (e) {}      // so Work's way home comes back here, through the glass
-  const goIn = () => {
-    if (C.g > 0.01) { requestAnimationFrame(goIn); return; }      // a site that had grown goes back to its card first
-    if (IN.ready) { enterLive(); return; }      // the Work page is there behind the glass: one move, straight in
-    document.body.classList.add('entering'); TVSTATE.hold = '@work';      // not yet loaded: in through a picture of it, then the page changes (as before 2026-11-30)
-    window.TVSET.enter(1, PUSH).then(() => { location.href = 'work.html?from=set'; });
-  };
-  goIn();
-});
-// ---------- the Work page, live behind the glass (2026-11-30, the user: "we can make the push in a little faster. Is there any way to have the push in be part of a continuous
-// animation and not having to fade and cut"). Before, the push in ended on a picture of the Work page and then the browser changed page, with a cross-fade
-// (before-live-tv-set.html). Now the Work page itself is loaded behind the glass, out of sight, once the opening is over (or as soon as someone points at Work).
-// Pressing Work, the glass goes clear over it, as then (the TV look's grade and grain), and the camera goes in, quicker than before (PUSH ms); once the glass is the
-// window you are on the Work page itself, and it develops from then into now. Nothing fades out and nothing reloads. The address becomes work.html, so the back button,
-// or the logo on the Work page, brings you back out of the glass the same way. The Work page's other links open their pages in the whole window, as usual.
-// Until it has loaded, Work goes in through the picture of it, as before.
-const PUSH = +q.get('push') || 760, IN = { el: null, grain: null, ready: false, state: 'out', title: '' };
-function loadInside() {
-  if (IN.el || !SET || REDUCED) return;
-  const f = document.createElement('iframe'); f.className = 'inside'; f.src = 'work.html?inside=1'; f.title = 'Work'; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true');
-  f.onload = () => { IN.ready = true; };
-  const g = document.createElement('div'); g.className = 'inside-grain'; g.setAttribute('aria-hidden', 'true');
-  hero.prepend(g); hero.prepend(f); IN.el = f; IN.grain = g;      // under the set, so its glass can show the page through it
-}
-document.getElementById('see').addEventListener('pointerenter', () => loadInside());
-function enterLive(again) {
-  document.body.classList.add('entering'); document.documentElement.classList.add('going-in'); TVSTATE.hold = '@inside'; IN.state = 'going';
-  window.TVSET.enter(1, PUSH).then(() => {
-    IN.state = 'in'; TVSTATE.inside = true; const h = document.documentElement; h.classList.remove('going-in'); h.classList.add('inside');
-    IN.el.style.clipPath = IN.grain.style.clipPath = ''; IN.el.removeAttribute('aria-hidden'); IN.el.tabIndex = 0;
-    IN.title = document.title; document.title = 'Work · CYStudios'; if (!again) history.pushState({ cysInside: 1 }, '', 'work.html');
-    try { IN.el.contentWindow.focus(); } catch (e) {}
-  });
-}
-function leaveLive() {
-  if (IN.state !== 'in') return; IN.state = 'leaving'; const h = document.documentElement;
-  TVSTATE.inside = false; TVSTATE.hold = '@inside'; TVSTATE.onOut = () => { document.body.classList.remove('entering'); };      // our words come back as the set comes into view
-  IN.el.style.transition = 'filter .3s ease'; h.classList.remove('inside'); h.classList.add('going-in'); stepInside(performance.now());
-  IN.el.setAttribute('aria-hidden', 'true'); IN.el.tabIndex = -1; if (IN.title) document.title = IN.title;
-  window.TVSET.enter(0, PUSH).then(() => { h.classList.remove('going-in'); IN.el.style.transition = ''; IN.el.style.clipPath = IN.grain.style.clipPath = ''; IN.state = 'out'; entering = false; });
-}
-function stepInside(now) {      // the page behind the glass is seen only through it: the same box as the glass, round-cornered as it is
-  if (!IN.el && !intro && !opening && SET && now > 2500) loadInside();      // once the opening is over
-  if (!IN.el || !document.documentElement.classList.contains('going-in')) return;
-  const R = window.TVSET && window.TVSET.rect; if (!R) return;
-  const W = innerWidth, H = innerHeight, clip = `inset(${px2(R.y)} ${px2(W - R.x - R.w)} ${px2(H - R.y - R.h)} ${px2(R.x)} round ${px2(R.rad)})`;
-  IN.el.style.clipPath = clip; IN.grain.style.clipPath = clip;
-}
-addEventListener('popstate', () => {
-  const inside = !!(history.state && history.state.cysInside);
-  if (IN.state === 'in' && !inside) leaveLive();
-  else if (IN.state === 'out' && inside && IN.ready && SET) { entering = true; enterLive(true); }      // forward again
-});
-addEventListener('message', (e) => {      // the Work page's logo, inside the glass: back out
-  if (e.origin !== location.origin || !e.data || e.data.cys !== 'home' || IN.state !== 'in') return;
-  if (history.state && history.state.cysInside) history.back(); else leaveLive();
-});
-// ---------- the words down the side read on whatever is behind them (2026-11-30, the user: "can you have the side nav bar be able to recognize if the bg is darker or brighter
-// and reflect that so that the text is easier to see"; they were always paper over a client's site, and a light site, Beauty One's say, all but hid them: before-tone-tv-set.html).
-// Five times a second, while a client's site is behind them, the page looks at the site's own picture right behind each of our words (the logo, Work, Services, About,
-// Contact), works out how light it is, and gives each word whichever reads better on it, our ink or our paper (the logo: our indigo or its lightened tint). The films scroll,
-// so this follows them. Each word decides for itself, as one can stand on a dark band of a site and the next on a light one. It is a little reluctant to change, so it never
-// flickers on an edge. A word still on our paper beside the site stays ink.
-const TONE = { t: 0, items: null, cv: document.createElement('canvas') };
-TONE.cv.width = 8; TONE.cv.height = 8; const toneCtx = TONE.cv.getContext('2d', { willReadFrequently: true });
-const lumOf = (r, g, b) => { const f = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
-const INK_L = lumOf(0x26, 0x1F, 0x25), PAGE_L = lumOf(0xF6, 0xF0, 0xE8), contrast = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-function stepTone(now) {
-  if (now - TONE.t < 200) return; TONE.t = now;
-  if (!TONE.items) TONE.items = [nav.querySelector('.mark'), ...nav.querySelectorAll('.pages a')];
-  if (document.body.classList.contains('on-paper') || allOpen || IN.state !== 'out') { TONE.items.forEach((el) => { if (el.dataset.tone) delete el.dataset.tone; }); return; }
-  const e = behind && !behind.us ? behind : null, v = e && e.layer, R = e && e.rect, W = innerWidth, H = innerHeight;
-  const vw = v ? v.videoWidth || v.naturalWidth || 0 : 0, vh = v ? v.videoHeight || v.naturalHeight || 0 : 0, ok = vw > 0 && (v.tagName !== 'VIDEO' || v.readyState >= 2);
-  const lb = ok ? v.getBoundingClientRect() : null, k = lb ? W / lb.width : 1, sv = Math.max(W / vw, H / vh), ox = (W - vw * sv) / 2;      // the site may still be on its way to the window, smaller
-  TONE.items.forEach((el) => {
-    const r = el.getBoundingClientRect(); if (!r.width) return;
-    const cx = r.left + r.width / 2, cy = r.top + r.height / 2, over = !!R && cx > R.x && cx < R.x + R.w && cy > R.y && cy < R.y + R.h;
-    let tone = 'light';      // still on our paper, beside the site
-    if (over && ok) {
-      const x0 = clamp(((r.left - lb.left) * k - ox) / sv, 0, vw - 1), y0 = clamp((r.top - lb.top) * k / sv, 0, vh - 1);      // the box behind the word, in the film's own pixels
-      const w0 = clamp(r.width * k / sv, 1, vw - x0), h0 = clamp(r.height * k / sv, 1, vh - y0);
-      let L = 0;
-      try { toneCtx.drawImage(v, x0, y0, w0, h0, 0, 0, 8, 8); const d = toneCtx.getImageData(0, 0, 8, 8).data; for (let j = 0; j < d.length; j += 4) L += lumOf(d[j], d[j + 1], d[j + 2]); L /= 64; } catch (err) { return; }
-      const ink = contrast(L, INK_L), paper = contrast(L, PAGE_L), was = el.dataset.tone;
-      tone = was === 'light' ? (paper > ink * 1.25 ? 'dark' : 'light') : was === 'dark' ? (ink > paper * 1.25 ? 'light' : 'dark') : (ink >= paper ? 'light' : 'dark');
-    } else if (over) tone = 'dark';      // a site with no picture yet: paper, as before
-    if (el.dataset.tone !== tone) el.dataset.tone = tone;
-  });
-}
-// ?nav=inverse (2026-11-30): our logo, drawn again over the inverted menu, in our colours, exactly where the menu's own logo is (it follows it as it moves: see the styles)
-const KEEP = document.documentElement.classList.contains('nav-inverse') ? (() => { const k = document.createElement('span'); k.className = 'mark-keep'; k.setAttribute('aria-hidden', 'true'); k.innerHTML = '<span class="logo"></span>'; document.body.append(k); return k; })() : null;
-function stepKeep() {
-  if (!KEEP) return;
-  const r = mark.querySelector('.logo').getBoundingClientRect(); KEEP.style.transform = `translate(${r.left.toFixed(1)}px, ${r.top.toFixed(1)}px)`;
-  const t = mark.dataset.tone || ''; if (KEEP.dataset.tone !== t) KEEP.dataset.tone = t;
-  KEEP.classList.toggle('hover', mark.matches(':hover')); KEEP.style.color = mark.matches(':hover') ? (document.body.classList.contains('on-paper') || t === 'light' ? 'var(--ink)' : 'var(--page)') : '';
-}
-addEventListener('pageshow', (ev) => { if (ev.persisted && entering) { entering = false; document.body.classList.remove('entering'); TVSTATE.hold = null; if (window.TVSET && window.TVSET.enter) window.TVSET.enter(0, 1); } });      // back to a page the browser kept: as it was
-// what the set is tuned to, and our channel: on our own line it goes through every client's film in turn, in the order of the list
-const SURF = +q.get('surf') || 3200, surf = { c: null, t: 0 };
-function tune(now, cueO) {
-  if (TVSTATE.hold) { TVSTATE.at = at; TVSTATE.n = list.length; TVSTATE.channel = TVSTATE.hold; return; }      // going into the glass, or coming back out of it: the Work page is on
-  TVSTATE.at = at; TVSTATE.n = list.length;
-  let ch = intro ? entryAt(Math.round(at)) : shown;      // during the opening roll, whoever crosses the line
-  if (ch && ch.us && !intro && !allOpen) {
-    if (!surf.c || now - surf.t > SURF) {
-      const was = surf.c; surf.c = CLIENTS[was ? (CLIENTS.indexOf(was) + 1) % CLIENTS.length : 0]; surf.t = now;
-      if (was && was !== behind && was.layer.pause) was.layer.pause();
-      if (surf.c.layer.play && !REDUCED) surf.c.layer.play().catch(() => {});
-    }
-    ch = surf.c;
-  } else if (surf.c) { if (surf.c !== behind && surf.c.layer.pause) surf.c.layer.pause(); surf.c = null; }
-  TVSTATE.channel = ch && !ch.us ? ch.file : null;
-}
 
 // ---------- the print: a site printed in our dots on the hanji, the way a printer pulls a proof of every page before the colour run.
 // It is used on the strip of the work under our line (work.html has its own copy for the work, which develops as it comes into view),
@@ -1659,10 +1282,8 @@ drum.addEventListener('pointerleave', () => setHot(null));
 
 // ---------- start once the type has arrived, so the widths are measured in the right face: one spin through every name, landing on "We are CYStudios."
 Promise.all([window.faceReady, window.brandReady]).then(() => document.fonts ? document.fonts.load(`500 18px ${getComputedStyle(document.documentElement).getPropertyValue('--face')}`).catch(() => {}) : null).then(() => {      // the face on the page (Inter, or the one ?face= asks for), and the seal brand's serif when it is on
-  const opens = !q.has('at') && !q.has('nospin') && !REDUCED && !FROM_WORK;      // back from Work through the glass: no opening roll
-  if (opens) document.body.classList.add('opening');
-  else document.documentElement.classList.remove('opening');      // (the head marks it from the first paint; this is the last word)
-       // before anything is laid out, so nothing that waits for the end of the roll shows for a moment first
+  const opens = !q.has('at') && !q.has('nospin') && !REDUCED;
+  if (opens) document.body.classList.add('opening');      // before anything is laid out, so nothing that waits for the end of the roll shows for a moment first
   layout(); setList('all'); show(US); showBehind(US, true);
   if (opens) {      // the opening roll: it holds on the first name with its site behind for a moment, then rolls down to ours
     intro = { t0: Infinity, dur: INTRO, turns: list.indexOf(US), ready: false }; at = 0; opening = true; document.body.classList.add('opening');
