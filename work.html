@@ -96,7 +96,7 @@
   // the foot; the gap between columns is the gap between rows, about a quarter of a column. The two rows stand the same distance either side of the window's middle.
   // The first column starts clear of the words down the left side, and the last ends as far from the right edge.
   function layout() {
-    const W = innerWidth, H = innerHeight, phone = W <= 640, side = W > 900, edge = phone ? 16 : side ? 140 : 56;
+    const W = innerWidth, H = innerHeight, phone = W <= 640, side = W > 640, edge = phone ? 16 : side ? 140 : 56;      // (2026-11-30: tablets have the menu down the side too (901px before))
     const topR = 64, botR = phone ? 80 : side ? 64 : 96;
     const fit = (gap) => Math.floor((H - topR - botR - 2.5 * gap) / (2.5 * 0.625));
     const cw = phone ? Math.min(Math.round(W * 0.72), fit(60)) : clamp(Math.min(Math.round(W * 0.26), Math.floor((H - topR - botR) / (2.5 * (0.625 + 0.26)))), 180, 420);
@@ -205,7 +205,7 @@
   // and by place: each picture grows fainter as it nears the left, and is gone by the words standing down the side (the window's edge on a narrower window).
   // The fade ends before the first column's place, so nothing is touched while it is at rest there.
   function fadeByPlace(off) {
-    const W = innerWidth, gone = W > 900 ? Math.round(nav.getBoundingClientRect().right + 8) : 0, full = Math.max(gone + 16, Math.min(gone + Math.round(W * 0.2), X.P - 8));
+    const W = innerWidth, gone = W > 640 ? Math.round(nav.getBoundingClientRect().right + 8) : 0, full = Math.max(gone + 16, Math.min(gone + Math.round(W * 0.2), X.P - 8));
     arts.forEach((a) => {
       const x0 = off + a._x, w = a._w;
       if (x0 >= full || x0 + w <= 0) { if (a._masked) { a.style.webkitMask = a.style.mask = ''; a._masked = false; } return; }

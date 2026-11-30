@@ -30,7 +30,7 @@
   .ab .on .arw { animation: nudge-right 1.6s cubic-bezier(.37, 0, .63, 1) infinite; }
   .ab .on:hover { color: var(--ink); } .ab .on:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
   @keyframes nudge-right { 50% { translate: 3px 0; } }
-  @media (max-width: 900px) { .ab .on { bottom: calc(var(--edge-b) + 64px); } }
+  @media (max-width: 640px) { .ab .on { bottom: calc(var(--edge-b) + 64px); } }      /* above our words along the foot, on a phone (2026-11-30: tablets have the menu down the side too (901px before)) */
   @media (prefers-reduced-motion: reduce) { .ab .on .arw { animation: none; } }
   /* Our parents' photographs (the user's own, from the family album, in assets/family), pinned above the words: all five hang from one persimmon pin, each at its own
      small angle. Every 2.4 seconds the top one is pulled taut, tears off and falls away, and comes back at the bottom of the stack; the pin springs as it lets go.
@@ -91,7 +91,7 @@
   // each side). Their middle line is the middle of the text you see, not of its box: the box is laid out first to see how wide the text really runs (its longest line),
   // then moved so that width stands in the middle of the window, clear of the words down the side. The pin and "Keep going" share that line.
   function layout() {
-    const W = innerWidth, H = innerHeight, phone = W <= 640, side = W > 900, edge = phone ? 16 : side ? 140 : 56;
+    const W = innerWidth, H = innerHeight, phone = W <= 640, side = W > 640, edge = phone ? 16 : side ? 140 : 56;      // (2026-11-30: tablets have the menu down the side too (901px before))
     const TW = phone ? W - 80 : Math.min(540, clamp(Math.round(W * 0.46), 420, 680) - edge - 40);
     const left0 = Math.max(edge, Math.round((W - TW) / 2));
     intro.style.width = `${left0 + TW}px`; intro.style.paddingLeft = `${left0}px`;

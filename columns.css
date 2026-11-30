@@ -13,8 +13,8 @@
 .sv-col { --to: calc((var(--rest) + var(--more)) * .58); }
 html, body { height: 100%; overflow: hidden; }
 .sv-view { position: fixed; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; overflow: clip; touch-action: pan-y; }      /* clip, not only hidden (a fix, 2026-11-26): a hidden box can still be scrolled, and Tab to a part out of view scrolled it, shoving the page aside for good. The script brings a focused part into view instead */
-@media (min-width: 901px) { .sv-view { left: 112px; -webkit-mask: linear-gradient(90deg, transparent, #000 32px); mask: linear-gradient(90deg, transparent, #000 32px); } }      /* clear of the words down the side; what passes them fades */
-@media (max-width: 900px) { .sv-view { bottom: calc(var(--bar-b, 68px) + 8px); } }      /* above our words along the foot */
+@media (min-width: 641px) { .sv-view { left: 112px; -webkit-mask: linear-gradient(90deg, transparent, #000 32px); mask: linear-gradient(90deg, transparent, #000 32px); } }      /* clear of the words down the side; what passes them fades */
+@media (max-width: 640px) { .sv-view { bottom: calc(var(--bar-b, 68px) + 8px); } }      /* above our words along the foot, on a phone (2026-11-30: tablets have the menu down the side too (901px before)) */
 .sv-track { position: absolute; top: 0; bottom: 0; left: 0; display: flex; will-change: transform; }
 
 /* ---------- the header */

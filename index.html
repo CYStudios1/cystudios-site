@@ -241,7 +241,7 @@ if (!/[?&](at|nospin|from)(=|&|$)/.test(location.search) && !matchMedia('(prefer
      It keeps 140px from each side, as the wall's words do from the side. On a tablet our words run along the foot, so the line stands just above them, centred.
      On a phone the client's button already stands above our words, at the right, so the line sits beside it, on its centre line, from the left. */
   .foot { left: 140px; right: 140px; top: auto; bottom: var(--edge-b); min-height: 48px; flex-direction: row; align-items: center; justify-content: center; text-align: center; }
-  @media (max-width: 900px) { .foot { left: var(--edge); right: var(--edge); bottom: calc(var(--edge-b) + 48px); min-height: 0; } }
+  @media (max-width: 900px) { .foot { left: var(--edge); right: calc(var(--edge) + 168px); bottom: var(--edge-b); min-height: 0; } }      /* a tablet: our words are down the side now (2026-11-30: tablets have the menu down the side too (901px before)), so the foot is at the edge, clear of the button at the right */
   @media (max-width: 640px) { .foot { right: calc(var(--edge) + 168px); bottom: calc(var(--edge-b) + 40px + 10px); min-height: 48px; justify-content: flex-start; text-align: left; }      /* clear of the button, and of it again as the card moves both in */
                               body:has(.go.off) .foot { right: var(--edge); } }      /* on our own line there is no button, so the line may run the whole width */
   /* Our line's foot in two places (2026-11-25, the user: "place the trusted by on the bottom left ... add A in front of digital studio and place it in center bottom";
@@ -257,7 +257,7 @@ if (!/[?&](at|nospin|from)(=|&|$)/.test(location.search) && !matchMedia('(prefer
   /* On a wide window the words stand down the left side, top to bottom (2026-11-24, the user's "what if"; along the foot before: before-side-nav.html).
      Each end means something: our logo at the top; our pages in the middle, level with the sentence; Contact at the foot, level with the line and
      the client's button at the bottom right, so what reaches us sits across from what reaches them (the logo was level with the line while it was at the top). On a phone or a tablet they stay along the foot, as there is no room at the side. */
-  @media (min-width: 901px) {
+  @media (min-width: 641px) {      /* (2026-11-30: tablets have the menu down the side too (901px before)) */
     .nav { left: var(--edge); top: var(--top); bottom: calc(var(--edge-b) + 10px); transform: none; height: auto; max-width: none; padding: 0; gap: 0;
            flex-direction: column; align-items: flex-start; justify-content: space-between; }
     .nav .mark { width: auto; height: 40px; margin: 0; place-items: center start; }
@@ -451,6 +451,8 @@ if (!/[?&](at|nospin|from)(=|&|$)/.test(location.search) && !matchMedia('(prefer
   html.nav-inverse body:not(.on-paper) .mark-keep[data-tone="dark"] .logo { filter: drop-shadow(0 1px 6px rgba(12, 13, 10, .5)); }
   html.nav-inverse body:not(.on-paper) .mark-keep[data-tone="light"] .logo { filter: drop-shadow(0 0 4px rgba(246, 240, 232, .8)); }
   .opening .mark-keep, .entering .mark-keep, .from-work .mark-keep, .all-open .mark-keep { opacity: 0; }
+  /* A tablet, with the set (2026-11-30): our words are down the side, so the foot runs along the bottom edge; it keeps clear of the button at the right */
+  @media (min-width: 641px) and (max-width: 900px) { html.tv-set .foot { right: calc(var(--edge) + 168px); bottom: var(--edge-b); } }
   /* The narrowest phones, with the set (2026-11-30, checked at 320px, the smallest width the page has to work at): the glass there is about 200px across, narrower than the
      longest line at 18px ("This is PJ Beauty Supply."), so the sentence is a step smaller, 16px, at 360px and under, and 14px at 340px and under. */
   @media (max-width: 360px) { html.tv-set { --fs: 16px; } }
@@ -795,7 +797,7 @@ const INTRO = +q.get('introdur') || 2300;
 function arrive() {
   opening = false; document.body.classList.remove('opening'); document.documentElement.classList.remove('opening');
   if (REDUCED) return;
-  const nav = document.querySelector('.nav'), W = innerWidth, H = innerHeight, side = W > 900, STEEP = 'cubic-bezier(.02, 1, .05, 1)', STEP = +q.get('pushstep') || 90, OUT = 12, TIME = 1400;      // a little slower since 2026-11-25 (1s and 70ms apart before: before-slower-push.html)
+  const nav = document.querySelector('.nav'), W = innerWidth, H = innerHeight, side = W > 640, STEEP = 'cubic-bezier(.02, 1, .05, 1)', STEP = +q.get('pushstep') || 90, OUT = 12, TIME = 1400;      // a little slower since 2026-11-25 (1s and 70ms apart before: before-slower-push.html)
   const from = { left: (r) => `${-(r.right + OUT)}px 0`, right: (r) => `${W - r.left + OUT}px 0`, top: (r) => `0 ${-(r.bottom + OUT)}px`, bottom: (r) => `0 ${H - r.top + OUT}px` };
   const ours = side ? 'left' : SET && W <= 640 ? 'top' : 'bottom';      // with the set, a phone's menu stands along the top, so it comes in from there
   const items = [[nav.querySelector('.mark'), ours], ...[...nav.querySelectorAll('.pages a')].map((a) => [a, ours]), ...(SET || document.querySelector('.foot').classList.contains('ours') ? [[trust, 'bottom'], [meta, 'bottom']] : [[meta, 'bottom']]), [cues.querySelector('.cue.right'), 'right'], [cues.querySelector('.cue.up'), 'top'], ...(SET ? [[bookBtn, 'bottom']] : [])];
@@ -1064,7 +1066,7 @@ const stir = () => { C.calm = performance.now(); };
 // Corners: 24px, 16 on a phone. The proof sheet's nine frames fill the card, three by three, with the same width of paper between them as round the card,
 // down to the row at the foot (Contact, the line, a client's button; on a narrower window our words too), which keeps that same width of clean paper above it.
 function cardBox() {
-  const W = innerWidth, H = innerHeight, phone = W <= 640, side = W > 900, m = phone ? 16 : 28;
+  const W = innerWidth, H = innerHeight, phone = W <= 640, side = W > 640, m = phone ? 16 : 28;
   // gap: how far in from the card's edge the client's button sits, and the foot row with it (16px; 8 on a phone), so the button's corners can follow the card's (see the card, below)
   C.box = { t: m, r: m, b: m, l: side ? Math.round(nav.getBoundingClientRect().right + m) : m, rad: phone ? 16 : 24, gap: phone ? 8 : 16, side, phone }; C.drawn = '';
   const b = C.box, foot0 = foot.getBoundingClientRect().top + (C.lift || 0), bottom = foot0 - b.gap - m;      // where the foot row starts in the card (it is lifted with the card's edge)
@@ -1170,7 +1172,8 @@ function setBox() {
     const top = 70, bottom = H - foot, S = 2 * Math.round(Math.max(120, Math.min((bottom - top) / 2.45, (W / 2 - 8) / left, 380)) / 2);      // (on the narrowest, our line's foot is four lines: hence the taller foot there)
     return { cx: W / 2, cy: clamp(H / 2, top + 1.42 * S, Math.max(top + 1.42 * S, bottom - 1.03 * S)), S, yaw };
   }
-  const S = Math.max(120, Math.min((H / 2 - foot) / 1.03, (H / 2 - crown) / 1.42, (H / 2 - 76) / 0.7, (W / 2 - 8) / left, 380));
+  const navEl = document.querySelector('.nav'), clear = navEl ? navEl.offsetLeft + navEl.offsetWidth + 16 : 8;      // and clear of the words down the side, which a tablet brings close
+  const S = Math.max(120, Math.min((H / 2 - foot) / 1.03, (H / 2 - crown) / 1.42, (H / 2 - 76) / 0.7, (W / 2 - clear) / left, 380));
   return { cx: W / 2, cy: H / 2, S: 2 * Math.round(S / 2), yaw };
 }
 function setRect() { const b = TVSTATE.box || setBox(), w = b.S * 1.34; return { x: b.cx - w / 2, y: b.cy - b.S / 2, w, h: b.S, rad: b.S * 0.15 }; }      // until the set has measured itself

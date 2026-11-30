@@ -80,7 +80,7 @@ body { padding-bottom: calc(var(--bar-b, 68px) + 8px); }      /* so the end of t
 .nav :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 /* on a wide window the words stand down the left side, as on home: our logo at the top, our pages in the middle, Contact at the foot (before-side-nav-pages.css).
    The page moves over to make room for them, and nothing passes under them, so the fade at the foot is not needed there. */
-@media (min-width: 901px) {
+@media (min-width: 641px) {      /* (2026-11-30: tablets have the menu down the side too (901px before)) */
   .nav { left: var(--edge); top: var(--top); bottom: var(--edge-b); transform: none; height: auto; max-width: none; padding: 0; gap: 0;
          flex-direction: column; align-items: flex-start; justify-content: space-between; }
   .nav .mark { width: auto; height: 40px; margin: 0; place-items: center start; }
