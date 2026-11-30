@@ -50,6 +50,9 @@ body { padding-bottom: calc(var(--bar-b, 68px) + 8px); }      /* so the end of t
 .logo { display: block; width: auto; height: 26px; }      /* our logo: five petal-shaped print dots, in our violet (assets/logo.svg). 26px tall since 2026-11-24 (22px before: before-logo-size-pages.css) */
 .nav .pages { display: flex; align-items: center; gap: 2px; }
 .nav .pages a, .nav .cta { display: flex; align-items: center; height: 32px; padding: 0 12px; text-decoration: none; }
+/* Our menu reads as bold on every page, as it does on home (2026-11-30, the user: "the nav should alwasy be bolded no matter which page"): the same weight (500) was
+   drawn thinner here, because these pages smooth their type for a lighter look (antialiased, on the body) and home does not. The menu keeps the system's own. */
+.nav { -webkit-font-smoothing: auto; -moz-osx-font-smoothing: auto; }
 .nav .cta { margin-left: 6px; }
 .nav .mark { color: var(--accent); }      /* our logo rests in our violet (it is drawn in its link's colour) and turns ink when you point at it. Contact is ink, as our other pages are (2026-11-25; violet before: before-black-contact-pages.css) */
 /* The menu's hover (2026-11-25, after the user's reference, sensitive.work). A page's name rolls up: the word slides out at the top as its copy slides in from below,

@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CYStudios</title>
 <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
-<script src="brand.js?v=cbcea5b4"></script>      <!-- PROTOTYPE ONLY: ?brand=dusty tries Dusty violet (brand-dusty.css), ?brand=seal the declined seal (brand-seal.css), ?brand=current goes back -->
+<script src="brand.js?v=d7be9ed4"></script>      <!-- PROTOTYPE ONLY: ?brand=dusty tries Dusty violet (brand-dusty.css), ?brand=seal the declined seal (brand-seal.css), ?brand=current goes back -->
 <link rel="stylesheet" href="brand-seal.css?v=a8c852c2">
 <link rel="stylesheet" href="brand-dusty.css?v=bd844456">
-<link rel="stylesheet" href="brand-tv.css?v=6e16370c">      <!-- PROTOTYPE ONLY: ?brand=tv tries Living-room TV (2026-11-28) -->
+<link rel="stylesheet" href="brand-tv.css?v=e113c9f7">      <!-- PROTOTYPE ONLY: ?brand=tv tries Living-room TV (2026-11-28) -->
 <!-- The walnut set behind the wheel, drawn in 3D by tv-set.js with Three.js (r160): the landing since 2026-11-30 (the user: "can we bring all of this to the main index page and push it
      into the github please"; it was the trial tv-set.html; the landing before it: before-tvset-index.html). ?noset shows this page without the set. -->
 <script>{ const q = new URLSearchParams(location.search); if (!q.has('noset')) document.documentElement.classList.add('tv-set'); if (q.get('logos') === 'colour') document.documentElement.classList.add('logos-colour'); if (q.get('from') === 'work' && !q.has('noset')) document.documentElement.classList.add('from-work'); if (q.get('nav') !== 'tone') document.documentElement.classList.add('nav-inverse'); }</script>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
-<script type="module" src="tv-set.js?v=42c5ac7c"></script>
+<script type="module" src="tv-set.js?v=f2879573"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400..500;1,14..32,400..500&display=swap" rel="stylesheet">      <!-- with its italic, for the signposts on our line -->
@@ -402,7 +402,41 @@ if (!/[?&](at|nospin|from)(=|&|$)/.test(location.search) && !matchMedia('(prefer
      and the names turn on its glass. None of this applies without html.tv-set (?noset). */
   .set { display: none; }
   .tv-set .set { display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity .6s ease; }
-  .set-on .set { opacity: 1; }      /* it fades in once it has drawn itself (the 3D library takes a moment to arrive) */
+  .set-on .set { opacity: 1; }
+  /* TRIAL (2026-11-30), wall B: the light of the screen on the wall behind the set, in the colour of what is on it (the set sets the colour, four times a second, and
+     placeSet where it is). It only colours the wall, never darkens it, and turns as the channel does. */
+  /* The prints on the wall (2026-11-30): pinned at the top, so they hang a little off the wall at the foot and cast a soft shadow there; in the TV look they are
+     shown as then, as on About. They come with the set, and are under it, the sites and the wheel of all the work. */
+  .prints { display: none; }
+  .tv-set .prints { display: block; position: absolute; inset: 0; pointer-events: none; }
+  /* They are ours, so they are on the wall only while our line is (2026-11-30, the user: "the photos should disappear when not on CYStudios because they only relate
+     to CYS. Can we add some animation that would be appropriate and relevant to our theme"). They come as instant prints do: one after another each is pinned up
+     blank, and its picture develops, pale and soft at first, warming and sharpening into the photograph. They go the other way: the picture fades back to blank paper,
+     as an old print fades in the sun, and the paper slips off its pin, which goes with it. Not on the wall before the set is on, during the opening, or inside Work.
+     (Before, they were on the wall whatever was on the line: before-develop-index.html.) */
+  .print { transition: opacity .3s ease calc(var(--i, 0) * 120ms), translate .56s cubic-bezier(.2, .7, .2, 1) calc(var(--i, 0) * 120ms); }
+  .print .pin { transition: translate .56s cubic-bezier(.2, .7, .2, 1) calc(var(--i, 0) * 120ms); }
+  .print img { filter: var(--then, none); transition: filter 1.3s cubic-bezier(.3, .6, .2, 1) calc(var(--i, 0) * 120ms + .24s); }
+  html:not(.set-on) .print, html.inside .print, body.opening .print, .hero:not(.on-paper) .print { opacity: 0; translate: 0 12px;
+    transition: opacity .24s ease calc(var(--i, 0) * 60ms + .3s), translate .4s cubic-bezier(.5, 0, .75, 0) calc(var(--i, 0) * 60ms + .22s); }
+  html:not(.set-on) .print .pin, html.inside .print .pin, body.opening .print .pin, .hero:not(.on-paper) .print .pin { translate: 0 -12px;      /* (the pin stays where it is as the paper slips) */
+    transition: translate .4s cubic-bezier(.5, 0, .75, 0) calc(var(--i, 0) * 60ms + .22s); }
+  html:not(.set-on) .print img, html.inside .print img, body.opening .print img, .hero:not(.on-paper) .print img {
+    filter: saturate(0) contrast(.35) brightness(1.32) sepia(.35) blur(1.2px); transition: filter .3s ease calc(var(--i, 0) * 60ms); }      /* blank: the same steps as --then, so it develops through them */
+  @media (prefers-reduced-motion: reduce) { .print, .print img, .print .pin { transition-duration: .01s !important; transition-delay: 0s !important; translate: none !important; } }
+  .pin-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+  .print { position: absolute; left: 0; top: 0; margin: 0; }
+  .print[hidden] { display: none; }
+  .print img { display: block; width: 100%; height: 100%; object-fit: cover;
+    box-shadow: 0 0 0 1px rgba(23, 28, 12, .1), 0 2px 4px rgba(38, 31, 37, .12), 0 12px 20px -12px rgba(38, 31, 37, .5); }
+  html[data-brand="tv"]:not([data-screen="on"]) .print img { filter: grayscale(1); }
+  .print .pin { position: absolute; display: block; overflow: visible; }
+  .room-light { display: none; }
+  html[data-wall="b"].tv-set .room-light { display: block; position: absolute; inset: 0; pointer-events: none; opacity: 0; color: #C9BBA8; mix-blend-mode: color;
+    background: radial-gradient(calc(var(--lw, 600) * 1px) calc(var(--lh, 500) * 1px) at calc(var(--lx, 720) * 1px) calc(var(--ly, 450) * 1px), currentColor, transparent);
+    transition: color 1.6s ease, opacity 1.2s ease; }
+  html[data-wall="b"].set-on .room-light { opacity: .65; }
+  html[data-wall="b"].inside .room-light { opacity: 0; }      /* it fades in once it has drawn itself (the 3D library takes a moment to arrive) */
   .tv-set .strip { display: none !important; }
   .tv-set #media { opacity: var(--out, 0); }      /* a client's site is on the set's glass until it leaves it, growing to the window (the script sets --out) */
   .tv-set .layer.paper { visibility: hidden; }     /* our own line is the paper round the set: the hero's own */
@@ -481,6 +515,7 @@ if (!/[?&](at|nospin|from)(=|&|$)/.test(location.search) && !matchMedia('(prefer
      be on top and the trusted by should always be aligned horizontally w the button"; first for phones only, the same night: "for mobile maybe we can have the text be on top of the trusted by and centered? and the logo ticker should be aligned with the
      button horizontally and either go behind or fade into it"; before-phonefoot-index.html): what this is stands on top, centred across the whole width; under it, on the
      button's own row and centre line, "Trusted By:" and the logos, which run the width of the row and fade out just before the button (it stands over the row's end). */
+  /* (For an hour on 2026-11-30 this was up to 1100px, while our line's words were longer; they are short again, and fit one row from 901px: before-storytelling-index.html.) */
   @media (max-width: 900px) {
     html.tv-set .foot { left: var(--edge); right: var(--edge); bottom: var(--edge-b); grid-template-columns: minmax(0, 1fr); row-gap: 12px; min-height: 0; }
     html.tv-set .foot .meta { grid-area: 1 / 1; justify-self: center; text-align: center; margin: 0; }
@@ -525,6 +560,14 @@ if (!/[?&](at|nospin|from)(=|&|$)/.test(location.search) && !matchMedia('(prefer
 <a class="go off" id="go" href="#"><span class="long"></span><span class="short"></span></a>
 
 <main class="hero on-paper" id="hero" aria-label="We are CYStudios.">
+  <div class="room-light" id="roomLight" aria-hidden="true"></div>      <!-- TRIAL (2026-11-30), wall B: the TV's light on the wall behind it (brand-tv.css, tv-set.js) -->
+  <!-- Our parents' prints on the wall behind the set (2026-11-30, the user: "can we use a couple to maybe make this look like a bedroom wall? With the TV in front and the photos in the back on the wallpaper"). Pinned with About's pin; placed by hangPrints. -->
+  <div class="prints" id="prints" aria-hidden="true">
+    <svg class="pin-defs" width="0" height="0" aria-hidden="true"><defs><radialGradient id="pinRed" cx="38%" cy="32%" r="68%"><stop offset="0" stop-color="#F2B0A4"/><stop offset=".24" stop-color="#E57766"/><stop offset=".5" stop-color="#E05A44"/><stop offset=".8" stop-color="#B23F2C"/><stop offset="1" stop-color="#691D12"/></radialGradient><linearGradient id="wallPinSteel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FAFAF7"/><stop offset=".45" stop-color="#B9B9B3"/><stop offset="1" stop-color="#6A6A65"/></linearGradient><filter id="wallPinSoft" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="1.7"/></filter><symbol id="wallPin" viewBox="0 0 44 48"><ellipse cx="27" cy="38" rx="10" ry="4.2" fill="#0C0D0A" opacity=".3" filter="url(#wallPinSoft)" transform="rotate(-14 27 38)"/><line x1="14" y1="40" x2="24.5" y2="38.4" stroke="#0C0D0A" stroke-opacity=".3" stroke-width="1.6" stroke-linecap="round" filter="url(#wallPinSoft)"/><line x1="14" y1="40" x2="22.5" y2="24" stroke="url(#wallPinSteel)" stroke-width="2.2" stroke-linecap="round"/><circle cx="14" cy="40" r="1.2" fill="#3A3A36" opacity=".55"/><ellipse cx="22" cy="25.4" rx="4.6" ry="2.4" fill="#691D12" transform="rotate(-28 22 25.4)"/><circle cx="25" cy="16" r="12.5" fill="url(#pinRed)"/><ellipse cx="20.4" cy="10.4" rx="4" ry="2.5" fill="#FFF" opacity=".78" transform="rotate(-28 20.4 10.4)"/><path d="M15.2 23.2 A12.5 12.5 0 0 0 33.4 25.6" fill="none" stroke="#F2B0A4" stroke-opacity=".34" stroke-width="1.2" stroke-linecap="round"/></symbol></defs></svg>
+    <figure class="print" data-name="shoulders" data-shape="0.705" hidden><img src="assets/family/shoulders.jpg" alt="" decoding="async"><svg class="pin" viewBox="0 0 44 48"><use href="#wallPin"/></svg></figure>
+    <figure class="print" data-name="open-sign" data-shape="0.678" hidden><img src="assets/family/open-sign.jpg" alt="" decoding="async"><svg class="pin" viewBox="0 0 44 48"><use href="#wallPin"/></svg></figure>
+    <figure class="print" data-name="family" data-shape="1.515" hidden><img src="assets/family/family.jpg" alt="" decoding="async"><svg class="pin" viewBox="0 0 44 48"><use href="#wallPin"/></svg></figure>
+  </div>
   <canvas class="set" id="set" aria-hidden="true"></canvas>      <!-- the walnut set (tv-set.js), under the sites, so a site leaving its glass grows over it -->
   <div id="media" aria-hidden="true"></div>
   <div class="veil" aria-hidden="true"></div>
@@ -589,7 +632,7 @@ const CLIENTS = [
 // square: the top of their site photographed in a square window, for the camera roll of all clients (made by scroll-clip.mjs --square). The site lays itself out for the square, so nothing is cropped.
 // The first name on the wheel is our own: "We are CYStudios." Every other line reads "This is ..." and introduces a client.
 // Behind our own line is the bare hanji (with ?sheet=1, the proof sheet: all nine sites printed in our dots; see "the print", below the card).
-const US = { us: true, name: 'CYStudios', label: 'CYStudios', sub: 'A Digital Studio specializing in web, social, and creative experiences.', kind: 'all' };      // the user's words, 2026-11-25 ("Digital studio: websites, social media, influencer outreach" before: before-cta-centre.html)
+const US = { us: true, name: 'CYStudios', label: 'CYStudios', sub: 'A Digital Studio specializing in web, socials, and storytelling.', kind: 'all' };      // the user's words, 2026-11-30 ("A Digital Studio for local businesses specializing in web, social, and creative experiences." for an hour before: before-storytelling-index.html; "A Digital Studio specializing in web, social, and creative experiences." before that, before-gap-index.html; "Digital studio: websites, social media, influencer outreach" before that, before-cta-centre.html)
 const FILTERS = [['all', 'All'], ['food', 'Food'], ['beauty', 'Beauty'], ['sport', 'Sport'], ['community', 'Community']];
 const STILL = q.has('still'), REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches, COARSE = matchMedia('(pointer: coarse)').matches;      // COARSE: a finger, not a mouse
 const mod = (n, m) => ((n % m) + m) % m, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), smooth = (v) => v * v * (3 - 2 * v);
@@ -639,7 +682,7 @@ function layout() {
   const furthest = leadW + gap + longest + tailW;
   // with the set, the sentence must stay on its glass (2026-11-30, checked at 320px): the longest line is kept 8px inside it, which on the narrowest phones moves it a few px
   // off the very middle; elsewhere, inside the window
-  const gl = SET ? (() => { const b = setBox(), w = b.S * 1.34; return { l: b.cx - w / 2 + 8, r: b.cx + w / 2 - 8 }; })() : { l: 16, r: innerWidth - 16 };
+  const gl = SET ? (() => { const b = setBox(), w = b.S * b.gw; return { l: b.cx - w / 2 + 8, r: b.cx + w / 2 - 8 }; })() : { l: 16, r: innerWidth - 16 };
   const left = clamp(innerWidth / 2 - (leadW + gap + widthOf(US.label) / 2), gl.l, Math.max(gl.l, gl.r - furthest));
   rollX = leadW + gap; line.style.left = `${left}px`; lead.style.width = `${leadW}px`; roll.style.left = `${rollX}px`; roll.style.width = `${longest}px`;
   line.dataset.gap = gap; fitHalf(); layoutStrip();
@@ -1179,21 +1222,63 @@ window.TVSET_FAIL = () => {      // no 3D here, or the library did not load: the
 // it reaches 1.1 S to the left, where its side shows.
 // It is as large as fits, up to 380px of glass. On a phone it is turned less, so it can be larger in the narrow window.
 function setBox() {
-  const W = innerWidth, H = innerHeight, phone = W <= 640, yaw = phone ? 0.08 : 0.17, left = 0.87 + 1.45 * Math.sin(yaw);
+  const W = innerWidth, H = innerHeight, phone = W <= 640, yaw = phone ? 0.08 : 0.17;
+  // The glass takes the window's shape (2026-11-30, the user: "is it possible to have the TV always fit the dimensions of the website screen? so increase the width if needed?"):
+  // as wide for its height as the window, in steps of 0.02, never narrower than 4 by 3 (a phone, a tall window) nor wider than 2.2 to 1. (Always 1.34 before: before-widetv-index.html.)
+  const gw = clamp(Math.round(W / H * 50) / 50, 1.34, 2.2), left = (gw + 0.4) / 2 + 1.45 * Math.sin(yaw);      // half the set's width, in heights of the glass, as it turns
   const foot = phone ? (W <= 340 ? 146 : 124) : W <= 900 ? 128 : 84, crown = phone ? 72 : 24;      // a phone's menu stands along the top (2026-11-30), so the aerials keep clear of it there
   if (phone) {      // a phone: the set fills the room between our menu at the top and the foot, and only if it must, stands a little off the sentence's line (still round it)
     const top = 70, bottom = H - foot, S = 2 * Math.round(Math.max(120, Math.min((bottom - top) / 2.45, (W / 2 - 8) / left, 380)) / 2);      // (on the narrowest, our line's foot is four lines: hence the taller foot there)
-    return { cx: W / 2, cy: clamp(H / 2, top + 1.42 * S, Math.max(top + 1.42 * S, bottom - 1.03 * S)), S, yaw };
+    return { cx: W / 2, cy: clamp(H / 2, top + 1.42 * S, Math.max(top + 1.42 * S, bottom - 1.03 * S)), S, yaw, gw };
   }
   const navEl = document.querySelector('.nav'), clear = navEl ? navEl.offsetLeft + navEl.offsetWidth + 16 : 8;      // and clear of the words down the side, which a tablet brings close
   const S = Math.max(120, Math.min((H / 2 - foot) / 1.03, (H / 2 - crown) / 1.42, (H / 2 - 76) / 0.7, (W / 2 - clear) / left, 380));
-  return { cx: W / 2, cy: H / 2, S: 2 * Math.round(S / 2), yaw };
+  return { cx: W / 2, cy: H / 2, S: 2 * Math.round(S / 2), yaw, gw };
 }
-function setRect() { const b = TVSTATE.box || setBox(), w = b.S * 1.34; return { x: b.cx - w / 2, y: b.cy - b.S / 2, w, h: b.S, rad: b.S * 0.15 }; }      // until the set has measured itself
+function setRect() { const b = TVSTATE.box || setBox(), w = b.S * b.gw; return { x: b.cx - w / 2, y: b.cy - b.S / 2, w, h: b.S, rad: b.S * 0.15 }; }      // until the set has measured itself
+// The prints on the wall behind the set (2026-11-30, the user: "can we use a couple to maybe make this look like a bedroom wall? With the TV in front and the photos in the back on the wallpaper"):
+// three of our parents' photographs, pinned to the wallpaper, two at the set's left and one at its right, each tucked a little behind it where they meet. Where each
+// hangs is its pin's place, in heights of the glass (S) from the set's own edges, so they keep their place by the set at any size. Where there is no room at its
+// left (a narrower window, a phone) the two hang above its left shoulder. A print that would run into our menu or off the window is left off.
+function hangPrints(b) {
+  const box = document.getElementById('prints'); if (!box) return;
+  const W = innerWidth, H = innerHeight, S = b.S, hw = (b.gw + 0.4) / 2 * S, L = b.cx - hw - 1.45 * Math.sin(b.yaw) * S, R = b.cx + hw, top = b.cy - 0.7 * S;
+  const pw = clamp(S * 0.09, 16, 28), k = pw / 44, pinY = Math.round(clamp(S * 0.035, 6, 12));      // the pin, and how far below a print's top it goes in
+  // what a print must keep clear of: our menu, the cue at the top, and the foot of the page
+  const keep = 16, clear = [...document.querySelectorAll('.nav, .cue')].map((el) => el.getBoundingClientRect()).filter((r) => r.width && r.height);
+  const shape = (name) => +box.querySelector(`[data-name="${name}"]`).dataset.shape;
+  // a print at [its pin's x, its y, its width, its turn]: where its box is, if it fits on the window clear of everything; otherwise null
+  const fit = (name, [x, y, w0, turn]) => {
+    const w = Math.round(w0), h = Math.round(w / shape(name)), l = x - w / 2, t = y - pinY;
+    if (l < 8 || l + w > W - 8 || t < 8 || t + h > H - 140) return null;
+    if (clear.some((r) => l < r.right + keep && l + w > r.left - keep && t < r.bottom + keep && t + h > r.top - keep)) return null;
+    return { name, l, t, w, h, turn };
+  };
+  // [[the group's prints, where they hang], ...]: the first way that fits them all is taken. Beside the set if there is room for both at its left (hanging at
+  // different heights, the first tucked behind its shoulder); otherwise both above its left shoulder, their feet behind it. The family at its right, where there is room.
+  const groups = [
+    [{ shoulders: [L + 0.08 * S, top - 0.1 * S, 0.4 * S, -5], 'open-sign': [L - 0.34 * S, top + 0.3 * S, 0.34 * S, 4] },
+     { shoulders: [b.cx - 0.62 * S, top - 0.42 * S, 0.32 * S, -4], 'open-sign': [b.cx - 0.26 * S, top - 0.36 * S, 0.28 * S, 3] }],
+    [{ family: [R + 0.12 * S, b.cy - 0.34 * S, 0.6 * S, 3] }],
+  ];
+  const placed = {};
+  groups.forEach((ways) => {
+    for (const way of ways) { const got = Object.entries(way).map(([n, a]) => fit(n, a)); if (got.every(Boolean)) { got.forEach((g) => { placed[g.name] = g; }); break; } }
+  });
+  let n = 0;
+  box.querySelectorAll('.print').forEach((el) => {
+    const g = placed[el.dataset.name]; el.hidden = !g; if (!g) return;
+    el.style.setProperty('--i', n++);      // (each in its turn as they come and go)
+    Object.assign(el.style, { left: `${Math.round(g.l)}px`, top: `${Math.round(g.t)}px`, width: `${g.w}px`, height: `${g.h}px`, transformOrigin: `50% ${pinY}px`, rotate: `${g.turn}deg` });
+    Object.assign(el.querySelector('.pin').style, { width: `${pw.toFixed(1)}px`, height: `${(48 * k).toFixed(1)}px`, left: `${(g.w / 2 - 14 * k).toFixed(1)}px`, top: `${(pinY - 40 * k).toFixed(1)}px` });
+  });
+}
 function placeSet() {
-  TVSTATE.box = setBox(); C.drawn = '';
+  TVSTATE.box = setBox(); C.drawn = ''; hangPrints(TVSTATE.box);
   // under the cabinet, between the legs, where there is room for it (60px); where there is not (a phone), just under the set's feet
   const b = TVSTATE.box, under = b.cy + 0.75 * b.S, room = 0.28 * b.S, y = room >= 60 ? under + (room - 40) / 2 : under + room + 12;
+  const light = document.getElementById('roomLight');      // (the trial wall B: the TV's light round it on the wall)
+  if (light) [['--lx', b.cx], ['--ly', b.cy], ['--lw', b.S * b.gw * 1.3], ['--lh', b.S * 1.7]].forEach(([k, v]) => light.style.setProperty(k, Math.round(v)));
   bookBtn.style.setProperty('--book-y', `${2 * Math.round(y / 2)}px`);
   bookBtn.style.setProperty('--more-w', `${Math.ceil(bookBtn.querySelector('.more').scrollWidth)}px`);
   if (!bookBtn.classList.contains('ready')) requestAnimationFrame(() => requestAnimationFrame(() => bookBtn.classList.add('ready')));
@@ -1201,10 +1286,13 @@ function placeSet() {
 // the card is the glass: while you choose, a client's site is on the set (drawn there by the set, as then); once you have stopped on them, it leaves the glass and grows to the window
 function stepSet() {
   const W = innerWidth, H = innerHeight, g = C.g, e = REDUCED ? +(g >= 1) : inOut(g), words = 1 - smooth(clamp(g * 2, 0, 1));
-  // On a phone our menu stands along the top (2026-11-30), where every site has its own menu too, so there a site grows to fill the window below ours, and our menu stands
-  // on a strip of our paper above it rather than tangled in theirs.
-  const top = W <= 640 ? Math.round(nav.getBoundingClientRect().bottom + 8) : 0;
-  const G = (window.TVSET && window.TVSET.rect) || setRect(), card = mixRect(G, { x: 0, y: top, w: W, h: H - top, rad: 0 }, e);
+  // Once you have stopped on a client, their site grows out of the glass into a card on our wall, not the whole window (2026-11-30, the user: "what if you know how after a
+  // period of nonactivity on someone's page it expands to full screen, what if it expands to this screen, obviously without the scroll in the screenshot or the dimmed.
+  // Just the template"): the card the sites stood in before the set (cardBox), round-cornered, our menu beside it on the paper (above it on a phone, as there it stands
+  // along the top), the names gone and the site undimmed. (To the whole window before: before-insetcard-index.html.)
+  if (!C.box) cardBox();
+  const b = C.box, top = W <= 640 ? Math.round(nav.getBoundingClientRect().bottom + 8) : b.t;
+  const G = (window.TVSET && window.TVSET.rect) || setRect(), card = mixRect(G, { x: b.l, y: top, w: W - b.l - b.r, h: H - top - b.b, rad: b.rad }, e);
   const out = g > 0.0005 ? smooth(clamp(g / 0.12, 0, 1)) : 0;      // the site takes the picture's place on the glass in the first part of the way
   const key = [card.x, card.y, card.w, card.h, words, out].map((v) => v.toFixed(2)).join() + (behind ? behind.label : '');      // (a new site behind redraws, as only the sites on screen are moved)
   if (key === C.drawn) return; C.drawn = key;
@@ -1215,8 +1303,10 @@ function stepSet() {
   veil.style.setProperty('--dim', words.toFixed(3)); veil.style.clipPath = clip;
   lineFade.style.clipPath = clip;      // the names are on the glass, and go no further
   line.style.opacity = words < 1 ? words.toFixed(3) : ''; foot.style.opacity = words < 1 ? words.toFixed(3) : ''; line.style.pointerEvents = words < 0.5 ? 'none' : '';
-  foot.style.translate = go.style.translate = nav.style.translate = mark.style.translate = ''; go.style.borderRadius = ''; C.lift = 0;
-  document.body.classList.toggle('carded', g < 0.3);
+  // the client's button comes in from the corner with the card, to stand its gap inside the card's own corner (16px; 8 on a phone), as it did on the card before the set
+  const gap = b.gap * e; go.style.translate = gap > 0.05 ? `${px2(-gap)} ${px2(-gap)}` : '';
+  foot.style.translate = nav.style.translate = mark.style.translate = ''; go.style.borderRadius = ''; C.lift = 0;
+  document.body.classList.add('carded');      // our menu always stands on our paper now, beside the card (or above it)
 }
 // TRIAL (2026-11-29, with the set; the user: "for the buttons switching on the bottom right can we have it look like a 3d rectangle only when scrolling"): the button at the
 // bottom right is a box with a client on each side, and it turns with the wheel. A name coming up from below brings its button up from below, round the box, so while

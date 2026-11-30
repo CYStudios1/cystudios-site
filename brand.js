@@ -27,3 +27,22 @@
     .then(() => document.fonts ? document.fonts.load('500 18px "Hahmlet"').catch(() => {}) : null);
   document.head.append(l);
 })();
+
+// The wall (2026-11-30). In place of the hanji's white fibres, the wallpaper: small five-petal flowers made of one petal of our logo, pressed into the paper (wall A).
+// Of three walls tried the user chose it: "can we go with A. I really like this concept". The looks are at the end of brand-tv.css. The others stay to compare:
+//   ?wall=b the light of the screen, ?wall=c the window's sun, ?wall=now the hanji as it was (remembered like the brand). (While the three were tried, a switch at the
+//   top right turned between them: before-finish-brand.js.)
+// The TV's finish (2026-11-30): three darker ones were tried beside the walnut (the user: "can we explore 3 other colour options that are maybe darker varieties"),
+//   and the user kept the walnut ("actually i like what we have"). The others stay to compare: ?finish=dark, ?finish=smoked, ?finish=ink (tv-set.js, FINISHES); ?finish=walnut
+//   goes back. (While they were tried, a switch at the top right of home turned between them: before-prints-brand.js.)
+(() => {
+  const q = new URLSearchParams(location.search), alone = window.top === window, root = document.documentElement;
+  const pick = (key, values, fallback) => {
+    let v = values.includes(q.get(key)) ? q.get(key) : null;
+    try { if (v && alone) localStorage.setItem(`cys-${key}`, v); if (!v) v = localStorage.getItem(`cys-${key}`); } catch (e) {}
+    return values.includes(v) ? v : fallback;
+  };
+  root.dataset.wall = pick('wall', ['now', 'a', 'b', 'c'], 'a');
+  const FINISHES = ['walnut', 'dark', 'smoked', 'ink'];
+  root.dataset.finish = pick('finish', FINISHES, 'walnut');
+})();

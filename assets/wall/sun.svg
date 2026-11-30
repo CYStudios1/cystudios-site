@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+<!-- TRIAL (2026-11-30), wall C: afternoon sun through a wooden lattice window off to the left, slanting across the wall -->
+<filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter>
+<filter id="far" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="90"/></filter>
+<rect width="1600" height="1000" fill="#5A4228" fill-opacity=".045"/>
+<g transform="matrix(1 .2 -.42 1 470 40)">
+  <rect x="-40" y="-40" width="500" height="620" fill="#FFF6E2" fill-opacity=".22" filter="url(#far)"/>
+  <g fill="#FFF5DE" fill-opacity=".86" filter="url(#soft)"><rect x="20.0" y="20.0" width="121.3" height="119.0"/><rect x="20.0" y="147.0" width="121.3" height="119.0"/><rect x="20.0" y="274.0" width="121.3" height="119.0"/><rect x="20.0" y="401.0" width="121.3" height="119.0"/><rect x="149.3" y="20.0" width="121.3" height="119.0"/><rect x="149.3" y="147.0" width="121.3" height="119.0"/><rect x="149.3" y="274.0" width="121.3" height="119.0"/><rect x="149.3" y="401.0" width="121.3" height="119.0"/><rect x="278.7" y="20.0" width="121.3" height="119.0"/><rect x="278.7" y="147.0" width="121.3" height="119.0"/><rect x="278.7" y="274.0" width="121.3" height="119.0"/><rect x="278.7" y="401.0" width="121.3" height="119.0"/></g>
+</g>
+</svg>
