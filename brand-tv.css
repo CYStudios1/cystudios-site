@@ -1,0 +1,101 @@
+/* PROTOTYPE ONLY (2026-11-28): "Living-room TV", picked by the user from three written directions (the others: B sun-faded holiday, C our five aged).
+   It applies only while brand.js has set <html data-brand="tv"> (?brand=tv; ?brand=current goes back to "As it is", which this file never touches).
+
+   Drawn from two references the user shared: a TikTok of late-90s Korean television (Kim Hyun-joo on talk shows and behind the scenes) and poolsuite.net.
+   Their frames were measured, not sampled: nothing is pure black (the darkest is a plum charcoal), whites bloom warm, colour is faint (median chroma 0.03),
+   and what colour there is comes as a warm and cool pair in about equal parts: skin and tan sets against a royal-blue studio backdrop.
+
+   Bloom #F6F0E8        the page: a white blouse under studio lights, under the hanji fibres
+   Plum ink #261F25     every word, 14.2 to 1: the darkest the footage ever gets
+   Indigo #5F48DA       ours alone, as on the site before (2026-11-29, the user: "can we try adding the indigo from the previous ... into this new one but keep
+                        everything else the same"): links, the full stop, the logo, Contact, the badge's gradient. Paper words on it 5.4 to 1.
+                        (Studio blue #37458E had this role from 2026-11-28: before-indigo-brand-tv.css.)
+   Skin #CBAA8E         a supporting colour for pictures, posts and print. Ink words only (7.4 to 1)
+   Set yellow #E0C07B   a supporting colour: the studio's yellow flowers and set walls. Ink words only (9.2 to 1). On the site: the pin on About
+   Grey #70696F         secondary words, 4.7 to 1 (the usual mix of ink and page would give 4.4 here, under the line, so it is set outright)
+
+   The pictures (data-screen="on", the default with this brand; ?screen=0 shows the palette alone) are then (grain and TV) until they develop into now (clear): see the end of this file. */
+
+html[data-brand="tv"] {
+  --page: #F6F0E8; --ink: #261F25; --accent: #5F48DA; --on-accent: var(--page);
+  --accent-light: #A79AEB;      /* the indigo lightened, for marks over a dark site: 6.5 to 1 on ink */
+  --wash: #ECE9FB;              /* selected text */
+  --line: rgba(38, 31, 37, .2);
+  --grey: #70696F; --faint: #9F9896;
+  --skin: #CBAA8E; --set-yellow: #E0C07B;
+  --bar: rgba(246, 240, 232, .82);
+  --bar-violet: linear-gradient(180deg, #4C49CB, #7168A1);      /* the badge and Contact: the user's own gradient from Figma, as on the site before */
+}
+html[data-brand="tv"] body { --bar-violet: linear-gradient(180deg, #4C49CB, #7168A1); --accent-light: #A79AEB; }      /* home sets these on the body, so they are set there too */
+html[data-brand="tv"] body.all-open.on-paper { --bar: rgba(246, 240, 232, .86); }
+html[data-brand="tv"] .slice { background-color: #E6DED4; }      /* All Work, before a picture arrives */
+
+/* the Work page and Services: white behind a site, and the frame still to come, bare paper */
+html[data-brand="tv"] .art .shot { background: #FBF9F5; box-shadow: 0 0 0 1px rgba(38, 31, 37, .08); }
+html[data-brand="tv"] .art.printed .shot { background: none; }
+html[data-brand="tv"] .art .canvas { background: #FBF9F5; }      /* the frame still to come: bare paper (no dots since 2026-11-29) */
+
+/* About: the pin is set yellow, the studio's flowers, in place of persimmon (which is not in this palette) */
+html[data-brand="tv"] #pinRed stop:nth-child(1) { stop-color: #FDEDCD; }
+html[data-brand="tv"] #pinRed stop:nth-child(2) { stop-color: #F2D397; }
+html[data-brand="tv"] #pinRed stop:nth-child(3) { stop-color: #E4BF72; }
+html[data-brand="tv"] #pinRed stop:nth-child(4) { stop-color: #B5934B; }
+html[data-brand="tv"] #pinRed stop:nth-child(5) { stop-color: #7F652E; }
+html[data-brand="tv"] .pin ellipse[fill="#691D12"] { fill: #5D4A24; }
+html[data-brand="tv"] .pin path { stroke: #FDEDCD; }
+
+/* ---------- the pictures: Then, and now, with no dots (2026-11-29, the user: "the then should be the grain/tv version and the now should just be clear quality
+   photos/videos. So there should be no more dots"). Before it: our look with dots, developing into the photo (before-nodots-brand-tv.css); before that, then and
+   raw-colour now with grain (before-swap-brand-tv.css), and a steady TV look (before-looks-brand-tv.css). Side by side, with the same values: then-now-looks.html.
+   THEN is the grain and TV version: colour 80%, contrast down so the blacks lift, a little sepia and softness, nothing darker than our ink and nothing brighter than
+   our page, and grain. NOW is the photo or film itself, clear and untouched, from the sharpest copy we have (a client's site fills the window from a film recorded
+   at twice the pixels: assets/clips-hd).
+   Where a picture can move, it comes up as then and develops into now: a client's line on the wheel (as their card grows to the window), the work on the Work page
+   (then is drawn where the dot print was, and the site develops over it), the strip under our line (point at a picture). Pictures that wait (All Work, Services,
+   our parents' photographs on About) are then. ?screen=0 shows every picture untouched. */
+html[data-brand="tv"][data-screen="on"] {
+  --then: saturate(.8) contrast(.88) brightness(1.04) sepia(.08) blur(.35px);
+  --now: saturate(1) contrast(1) brightness(1) sepia(0) blur(0px);      /* nothing at all, in the same five steps as then, so one becomes the other smoothly */
+  --develop: 1.6s cubic-bezier(.2, .7, .2, 1);
+  --grain: url(assets/film-grain.png) 0 0 / 192px 192px;
+}
+@keyframes film-grain {      /* the grain moves twelve times a second, as film grain does */
+  0% { background-position: 0 0; } 17% { background-position: -61px 37px; } 33% { background-position: 83px -29px; }
+  50% { background-position: -17px -91px; } 67% { background-position: 47px 71px; } 83% { background-position: -97px 13px; }
+}
+
+/* Home: a client's site is then until the wheel has rested on them, and develops into now as their card grows (the script: thenAndNow) */
+html[data-brand="tv"][data-screen="on"] .layer:not(.paper) { filter: var(--then); transition: filter var(--develop); }
+html[data-brand="tv"][data-screen="on"] .layer.now { filter: var(--now); }
+html[data-brand="tv"][data-screen="on"] .looks-over { position: absolute; inset: 0; z-index: 2147483001; pointer-events: none; clip-path: var(--card, none); opacity: 0; transition: opacity var(--develop); }
+html[data-brand="tv"][data-screen="on"] .looks-over.lift { background: var(--ink); mix-blend-mode: lighten; }      /* nothing darker than our ink */
+html[data-brand="tv"][data-screen="on"] .looks-over.cap { background: var(--page); mix-blend-mode: darken; }       /* nothing brighter than our page */
+html[data-brand="tv"][data-screen="on"] .looks-over.grain { background: var(--grain); mix-blend-mode: overlay; animation: film-grain .5s steps(1, end) infinite; }
+html[data-brand="tv"][data-screen="on"] body:not(.on-paper) #media.past .looks-over.lift,
+html[data-brand="tv"][data-screen="on"] body:not(.on-paper) #media.past .looks-over.cap { opacity: 1; }
+html[data-brand="tv"][data-screen="on"] body:not(.on-paper) #media.past .looks-over.grain { opacity: .3; }      /* now has none */
+/* the strip under our line: each picture waits as then (drawn by the script where the dot print was, with its limits and grain), and pointing brings now down over it */
+html[data-brand="tv"][data-screen="on"] .strip .thumb canvas { filter: var(--then); }
+html[data-brand="tv"][data-screen="on"] .strip .thumb img { filter: none; }
+/* All Work waits as then, and so does a picture on its way into the page */
+html[data-brand="tv"][data-screen="on"] .fly > img, html[data-brand="tv"][data-screen="on"] .fly > video,
+html[data-brand="tv"][data-screen="on"] .slice { filter: var(--then); }
+
+/* Work: each picture waits as then (drawn where the dot print was) and develops into now, the site itself, as it comes into view. The frame still to come is bare paper. */
+html[data-brand="tv"][data-screen="on"] .art .print { filter: var(--then); }
+html[data-brand="tv"][data-screen="on"] .art img { filter: none; }
+html[data-brand="tv"][data-screen="on"] .art .canvas { background: #FBF9F5; }
+
+/* Services and Contact: the pictures wait as then, with the grain; the plates behind them are bare, with no dots */
+html[data-brand="tv"][data-screen="on"] .sv-media > *, html[data-brand="tv"][data-screen="on"] .sv-media.plate { background: var(--plate); }
+html[data-brand="tv"][data-screen="on"] .sv-media img, html[data-brand="tv"][data-screen="on"] .sv-media video { filter: var(--then); }
+html[data-brand="tv"][data-screen="on"] .sv-media > *::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: var(--grain); mix-blend-mode: overlay; opacity: .3; animation: film-grain .5s steps(1, end) infinite; }
+
+/* About: our parents' photographs are our past, so they are then, in their own colour (black and white before) */
+html[data-brand="tv"][data-screen="on"] .memories img { filter: var(--then); }
+html[data-brand="tv"]:not([data-screen="on"]) .memories img { filter: grayscale(1); }
+@media (prefers-reduced-motion: reduce) {
+  html[data-brand="tv"][data-screen="on"] .looks-over.grain, html[data-brand="tv"][data-screen="on"] .sv-media > *::after { animation: none; }
+  html[data-brand="tv"][data-screen="on"] .layer:not(.paper), html[data-brand="tv"][data-screen="on"] .looks-over { transition-duration: .01s; }
+}

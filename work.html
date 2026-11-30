@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Work · CYStudios</title>
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<script src="brand.js"></script>      <!-- PROTOTYPE ONLY: ?brand=dusty tries Dusty violet (brand-dusty.css), ?brand=seal the declined seal (brand-seal.css), ?brand=current goes back -->
+<link rel="stylesheet" href="brand-seal.css">
+<link rel="stylesheet" href="brand-dusty.css">
+<link rel="stylesheet" href="brand-tv.css">      <!-- PROTOTYPE ONLY: ?brand=tv tries Living-room TV (2026-11-28) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400..500;1,14..32,400..500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="pages.css">
+<script>if (new URLSearchParams(location.search).get('from') === 'set') document.documentElement.classList.add('from-set');</script>      <!-- TRIAL (2026-11-29): arriving through the TV's glass (tv-set.html) -->
+<style>
+  /* TRIAL (2026-11-29): arriving from the TV page through its glass (tv-set.html, "A, push in"). The two pages cross-fade, and this page opens as it was on the glass, as then:
+     the TV look's grade, its grain and the tube's scanlines lie over it all, and lift away over a second and a half, so it develops into now. */
+  @view-transition { navigation: auto; }
+  .arrive-set { position: fixed; inset: 0; z-index: 2147483000; pointer-events: none; -webkit-backdrop-filter: var(--then, saturate(.8) contrast(.88) brightness(1.04) sepia(.08)); backdrop-filter: var(--then, saturate(.8) contrast(.88) brightness(1.04) sepia(.08));
+                transition: opacity 1.5s cubic-bezier(.2, .7, .2, 1); }
+  .arrive-set::before { content: ''; position: absolute; inset: 0; background: url(assets/film-grain.png) 0 0 / 192px 192px; mix-blend-mode: overlay; opacity: .3; animation: film-grain .5s steps(1, end) infinite; }
+  .arrive-set::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(to bottom, rgba(12, 13, 10, .06) 0 1.6px, transparent 1.6px 3.2px); }
+  .arrive-set.gone { opacity: 0; }
+  @media (prefers-reduced-motion: reduce) { .arrive-set { display: none; } }
+  /* Work (2026-11-27, the user: "keep our previous works section and animation from the landing sites to the works page"). The work from the home page's sideways
+     wall, moved here as it was: each business's site on a computer, two to a column in alphabetical order, in two level rows, every picture the same size so none is
+     bigger. It runs sideways. The field is curved, as round the outside of a drum: a column faces you in the middle of the window and turns away toward the edges, where
+     it is a little smaller, out of focus and fainter. Each picture is first its site's proof, printed in our violet dots on the hanji, and develops into the site once it
+     comes into view. A name shows under its picture when you point at it, and always on a touch screen. The last frame is "Your story", in our print dots, to Contact.
+     (On home it came after our words and photographs, which are on About now; the wall as it was: before-full-wheel.html.) */
+  html, body { height: 100%; overflow: hidden; }
+  .wk { position: fixed; inset: 0; overflow: hidden; touch-action: none; user-select: none; }
+  .wk-track { position: absolute; left: 0; top: 0; height: 100%; will-change: transform; }
+  .art { position: absolute; top: 0; display: block; color: var(--ink); text-decoration: none; -webkit-user-drag: none; user-select: none; transform-origin: 50% 50%; will-change: transform, filter, opacity; }
+  .art .shot { display: block; position: relative; overflow: hidden; background: #FAF9F5; box-shadow: 0 0 0 1px rgba(23, 28, 12, .08); }      /* a hairline, so a white site does not melt into the paper */
+  .art img, .art .canvas { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; -webkit-user-drag: none; }
+  .art.printed .shot { background: none; }      /* the print sits on the hanji, and the picture lies over it */
+  .art .print { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+  .art.printed img { position: relative; }
+  .art .canvas { background: #FAF9F5 radial-gradient(circle, rgba(95, 72, 218, .2) 0 1.1px, transparent 1.5px) 0 0 / 7px 7px; }      /* the last frame is still to come: bare paper in our print dots */
+  .art .cap { display: flex; flex-direction: column; justify-content: flex-start; padding-top: 10px; opacity: 0; transition: opacity .25s ease; }
+  .art .cap b { display: block; font: 500 14px/18px var(--face); }
+  .art .cap i { display: block; font: 400 12px/16px var(--face); font-style: normal; color: var(--grey); }
+  .art:hover .cap, .art:focus-visible .cap { opacity: 1; }
+  .art:hover .cap b::after, .art:focus-visible .cap b::after { content: '→'; display: inline-block; margin-left: 4px; font: 500 12px/1 var(--face); rotate: -45deg; }      /* the one arrow, up and to the right: out to their site */
+  .art.empty:hover .cap b::after, .art.empty:focus-visible .cap b::after { rotate: none; }      /* and straight on, to Contact */
+  .art:focus-visible { outline: none; } .art:focus-visible .shot { outline: 2px solid var(--accent); outline-offset: 4px; }
+  @media (pointer: coarse) { .art .cap { opacity: 1; } }
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="Main">
+  <a class="mark" href="index.html" aria-label="CYStudios, home"><img class="logo" src="assets/logo.svg" alt="" width="18" height="26"></a>
+  <div class="pages"><a href="work.html" aria-current="page">Work</a><a href="services.html">Services</a><a href="about.html">About</a><a class="cta" href="contact.html">Contact</a></div>
+</nav>
+
+<main class="wk" id="view">
+  <h1 class="sr-only">Work</h1>
+  <div class="wk-track" id="track"></div>
+</main>
+
+<script src="pages.js"></script>
+<script>
+(function work() {
+  const q = new URLSearchParams(location.search);
+  // the clients, in alphabetical order, as on home (index.html keeps the full list, with each one's colour and films)
+  const CLIENTS = [
+    { file: '07-beauty-one',       name: 'Beauty One',       what: 'Beauty',                place: '',         url: 'https://beautyone.vercel.app/concepts/01-editorial-premium/index.html' },
+    { file: '01-boyang',           name: 'Boyang',           what: 'Black goat soup house', place: 'Flushing', url: 'https://www.boyangkfoodnynj.com/' },
+    { file: '05-burgshaw',         name: 'Burg & Shaw',      what: 'Burgers and shawarma',  place: '',         url: 'https://burgshaw.com/' },
+    { file: '06-cafe-joie',        name: 'Cafe Joie',        what: 'Korean café',           place: 'Flushing', url: 'https://cafe-joie.vercel.app/' },
+    { file: '08-framer-site',      name: 'Colorbridge',      what: 'Nonprofit creative community', place: '',  url: 'https://resourceful-contributors-601922.framer.app/' },
+    { file: '02-nakwon-catering',  name: 'Nakwon Catering',  what: 'Catering',              place: '',         url: 'https://www.nakwoncateringla.com/' },
+    { file: '04-pj-beauty-supply', name: 'PJ Beauty Supply', what: 'Beauty supply',         place: 'Chicago',  url: 'https://pjbeautysupply2.vercel.app/' },
+    { file: '09-senshi',           name: 'Senshi',           what: 'Fight sports',          place: 'Queens',   url: 'https://senshiglobal.us/' },
+    { file: '03-tofu-story',       name: 'Tofu Story',       what: 'Korean restaurant',     place: '',         url: 'https://tofu-story-henna.vercel.app/' },
+  ].map((c) => ({ ...c, sub: c.what + (c.place ? ', ' + c.place : ''), still: `assets/clips/${c.file}.jpg` }));
+  const view = $('#view'), track = $('#track'), nav = $('.nav');
+  const inOut = (v) => (v < 0.5 ? 4 * v * v * v : 1 - Math.pow(2 - 2 * v, 3) / 2);
+  // X.cur is how far along the page is, in pixels (0: the first column at the left), X.goal where it is heading, X.max the end
+  const X = { cur: 0, goal: 0, max: 0, drawn: -1, drag: null, dragged: false, P: 0 };
+
+  // ---------- the work: two to a column, in alphabetical order down each column and on to the next, in two level rows
+  const arts = [...CLIENTS, null].map((c) => {      // null: the last one, still to come
+    const a = document.createElement('a'); a.className = 'art' + (c ? '' : ' empty'); a.draggable = false;
+    if (c) { a.href = c.url; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-label', `${c.name}, ${c.sub}: visit their site (opens in a new tab)`); }
+    else { a.href = 'contact.html'; a.setAttribute('aria-label', 'Your story, next on the wall: contact us'); }
+    a.innerHTML = `<span class="shot">${c ? `<img alt="" decoding="async" draggable="false" src="${c.still}">` : '<span class="canvas"></span>'}</span>`
+                + `<span class="cap"><b>${c ? c.name : 'Your story'}</b><i>${c ? c.sub : 'Next on the wall. Contact us'}</i></span>`;
+    a.c = c; track.append(a); return a;
+  });
+  // Sizes as on the wall: a column is about a quarter of the window, but never so wide that the two rows and their names would not fit between the top and the words at
+  // the foot; the gap between columns is the gap between rows, about a quarter of a column. The two rows stand the same distance either side of the window's middle.
+  // The first column starts clear of the words down the left side, and the last ends as far from the right edge.
+  function layout() {
+    const W = innerWidth, H = innerHeight, phone = W <= 640, side = W > 900, edge = phone ? 16 : side ? 140 : 56;
+    const topR = 64, botR = phone ? 80 : side ? 64 : 96;
+    const fit = (gap) => Math.floor((H - topR - botR - 2.5 * gap) / (2.5 * 0.625));
+    const cw = phone ? Math.min(Math.round(W * 0.72), fit(60)) : clamp(Math.min(Math.round(W * 0.26), Math.floor((H - topR - botR) / (2.5 * (0.625 + 0.26)))), 180, 420);
+    const g = phone ? 60 : 2 * Math.round(cw * 0.13), h = Math.round(cw * 0.625), step = cw + g;      // a picture (16:10) and the room for its name under it
+    const middle = Math.round(H / 2), row0 = middle - Math.round(g / 2) - h, row1 = middle + Math.round(g / 2);
+    X.P = edge;
+    arts.forEach((a, k) => {
+      const col = Math.floor(k / 2), row = k % 2;
+      a._x = edge + col * step; a._w = cw; a._h = h;
+      a.style.left = `${a._x}px`; a.style.top = `${row ? row1 : row0}px`; a.style.width = `${cw}px`;
+      a.children[0].style.height = `${h}px`; a.children[1].style.height = `${g}px`;
+    });
+    const cols = Math.ceil(arts.length / 2), end = edge + (cols - 1) * step + cw + edge;
+    track.style.width = `${end}px`;
+    X.max = Math.max(0, end - W); X.goal = clamp(X.goal, 0, X.max); X.cur = clamp(X.cur, 0, X.max); X.drawn = -1;
+    printWall();
+  }
+
+  // ---------- the print: each site printed in our dots on the hanji, as a printer pulls a proof before the colour run. Round dots on a 45 degree lattice CELL px apart,
+  // swelling where the picture is darker; INK is how much of the paper the darkest part covers, FLOOR the faint tint even white is printed with, so a white site still shows.
+  const CELL = innerWidth <= 640 ? 3 : 4.2, INK = 0.42, FLOOR = 0.035, pics = new Map();
+  const inkColour = () => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#5F48DA';      // our violet
+  const cover = (pw, ph, w, h) => { const s = Math.max(w / pw, h / ph); return { x: (pw - w / s) / 2, y: 0, w: w / s, h: h / s }; };      // object-fit: cover, from the top
+  const probe = document.createElement('canvas'), pc = probe.getContext('2d', { willReadFrequently: true });
+  // with the TV look on (2026-11-29, no dots), each picture waits as then, drawn here where the dot print was, and develops into now, the site itself, over it
+  const LOOKS = document.documentElement.dataset.brand === 'tv' && document.documentElement.dataset.screen === 'on';
+  const GRAIN = new Image(); if (LOOKS) { GRAIN.onload = () => printWall(); GRAIN.src = 'assets/film-grain.png'; }
+  // Then, drawn (2026-11-29, with the TV look on, where the dot print was): the picture itself, nothing darker than our ink and nothing brighter than our page,
+  // and a breath of our grain; the canvas then takes the --then filter (brand-tv.css). Now, the clear picture, develops over it.
+  function thenPicture(x, im, src, w, h) {
+    const css = getComputedStyle(document.documentElement);
+    x.drawImage(im, src.x, src.y, src.w, src.h, 0, 0, w, h);
+    x.globalCompositeOperation = 'lighten'; x.fillStyle = css.getPropertyValue('--ink').trim(); x.fillRect(0, 0, w, h);
+    x.globalCompositeOperation = 'darken'; x.fillStyle = css.getPropertyValue('--page').trim(); x.fillRect(0, 0, w, h);
+    if (GRAIN.complete && GRAIN.naturalWidth) { x.globalCompositeOperation = 'overlay'; x.globalAlpha = .3; x.fillStyle = x.createPattern(GRAIN, 'repeat'); x.fillRect(0, 0, w, h); x.globalAlpha = 1; }
+    x.globalCompositeOperation = 'source-over';
+  }
+  function pic(src) { if (!pics.has(src)) { const im = new Image(); im.decoding = 'async'; im.onload = printWall; im.src = src; pics.set(src, im); } return pics.get(src); }
+  function halftone(x, im, src, R, cell) {
+    const d = cell / Math.SQRT2, cols = Math.max(1, Math.round(R.w / d)), rows = Math.max(1, Math.round(R.h / d));
+    probe.width = cols; probe.height = rows; pc.imageSmoothingEnabled = true; pc.imageSmoothingQuality = 'high';
+    pc.drawImage(im, src.x, src.y, src.w, src.h, 0, 0, cols, rows);
+    const px = pc.getImageData(0, 0, cols, rows).data;
+    x.save(); x.beginPath(); x.rect(R.x, R.y, R.w, R.h); x.clip(); x.beginPath();
+    for (let j = Math.floor(R.y / d); j * d < R.y + R.h + d; j++) {
+      const y = j * d, odd = j & 1, v = clamp(Math.floor((y - R.y) / d), 0, rows - 1);
+      for (let n = Math.floor((R.x / d - odd) / 2); (2 * n + odd) * d < R.x + R.w + d; n++) {
+        const Xp = (2 * n + odd) * d, u = clamp(Math.floor((Xp - R.x) / d), 0, cols - 1), at4 = (v * cols + u) * 4;
+        const lum = (0.2126 * px[at4] + 0.7152 * px[at4 + 1] + 0.0722 * px[at4 + 2]) / 255, rad = cell * Math.sqrt((FLOOR + INK * (1 - lum)) / Math.PI);
+        if (rad < 0.3) continue;
+        x.moveTo(Xp + rad, y); x.arc(Xp, y, rad, 0, Math.PI * 2);
+      }
+    }
+    x.fill(); x.restore();
+  }
+  arts.forEach((a) => {
+    if (!a.c) return;
+    const cv = document.createElement('canvas'); cv.className = 'print'; cv.setAttribute('aria-hidden', 'true');
+    a.im = a.querySelector('img'); a.im.before(cv); a.print = cv; a.v = 0; a.seen = false; a.wait = 0; a.key = ''; a.classList.add('printed'); develop(a);
+  });
+  function printWall() {
+    const dpr = Math.min(2, window.devicePixelRatio || 1), ink = inkColour();
+    arts.forEach((a) => {
+      if (!a.c || !a._w) return;
+      const im = pic(a.c.still), w = a._w, h = a._h, key = [w, h, dpr, +(im.complete && im.naturalWidth > 0), +GRAIN.complete].join();
+      if (key === a.key) return; a.key = key;
+      const cv = a.print; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+      const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, h); x.fillStyle = ink;
+      if (im.complete && im.naturalWidth) { if (LOOKS) thenPicture(x, im, cover(im.naturalWidth, im.naturalHeight, w, h), w, h); else halftone(x, im, cover(im.naturalWidth, im.naturalHeight, w, h), { x: 0, y: 0, w, h }, CELL); }
+    });
+  }
+  // ---------- developing: once a picture's middle is inside the window (short of the right-hand edge it arrives from), its colour comes down over the print from the top,
+  // with a soft edge, over DEV seconds. Pictures that come into view together start 120ms apart, in order. ?develop=0.5 holds them half developed, ?dev= sets the time.
+  const DEV = +q.get('dev') || 1.8, HOLD_DEV = q.has('develop') ? clamp(+q.get('develop'), 0, 1) : null;
+  function develop(a) {
+    const im = a.im, v = a.v;
+    if (v <= 0) { im.style.opacity = '0'; im.style.maskImage = im.style.webkitMaskImage = ''; return; }
+    im.style.opacity = '';
+    if (v >= 1) { im.style.maskImage = im.style.webkitMaskImage = ''; return; }
+    const e = inOut(v), m = `linear-gradient(to bottom, #000 ${(e * 135 - 35).toFixed(2)}%, transparent ${(e * 135).toFixed(2)}%)`;      // the soft edge is about a third of the picture
+    im.style.maskImage = m; im.style.webkitMaskImage = m;
+  }
+  function developAll(dt) {
+    const W = innerWidth, off = -X.cur; let k = 0;
+    arts.forEach((a) => {
+      if (!a.c) return;
+      const mid = off + a._x + a._w / 2;
+      if (!a.seen && mid > 0 && mid < W * 0.85) { a.seen = true; a.wait = 0.12 * k++; }
+      if (!a.seen || (a.v >= 1 && HOLD_DEV === null)) return;
+      if (a.wait > 0 && HOLD_DEV === null) { a.wait -= dt; return; }
+      a.v = HOLD_DEV !== null ? HOLD_DEV : REDUCED ? 1 : Math.min(1, a.v + dt / DEV);      // with less motion asked for, it simply shows the site
+      develop(a);
+    });
+  }
+  // ---------- the curve: where a column is across the window decides how it is turned, as round the outside of a drum, the way the names turn on home's wheel
+  function curve(off) {
+    const W = innerWidth;
+    arts.forEach((a) => {
+      const x = off + a._x + a._w / 2; if (x < -a._w * 2 || x > W + a._w * 2) return;      // far off screen: nothing to draw
+      const u = (x - W / 2) / (W / 2), au = Math.abs(u), s = 1 - 0.1 * Math.min(au * au, 1.6);
+      a.style.transform = `perspective(${Math.round(W * 0.95)}px) rotateY(${(clamp(u, -1.5, 1.5) * 22).toFixed(2)}deg) scale(${s.toFixed(3)})`;
+      const soft = clamp((au - 0.5) * 3.2, 0, 3); a.style.filter = soft > 0.05 ? `blur(${soft.toFixed(2)}px)` : 'none';
+      a.style.opacity = (1 - clamp((au - 0.55) * 0.7, 0, 0.5)).toFixed(3);
+    });
+  }
+  // and by place: each picture grows fainter as it nears the left, and is gone by the words standing down the side (the window's edge on a narrower window).
+  // The fade ends before the first column's place, so nothing is touched while it is at rest there.
+  function fadeByPlace(off) {
+    const W = innerWidth, gone = W > 900 ? Math.round(nav.getBoundingClientRect().right + 8) : 0, full = Math.max(gone + 16, Math.min(gone + Math.round(W * 0.2), X.P - 8));
+    arts.forEach((a) => {
+      const x0 = off + a._x, w = a._w;
+      if (x0 >= full || x0 + w <= 0) { if (a._masked) { a.style.webkitMask = a.style.mask = ''; a._masked = false; } return; }
+      const m = `linear-gradient(90deg, transparent ${gone - x0}px, #000 ${full - x0}px)`; a.style.webkitMask = m; a.style.mask = m; a._masked = true;
+    });
+  }
+
+  // ---------- moving it: the mouse wheel or trackpad (either way), a finger or a held mouse with a flick, the arrow and Page keys, Home and End
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (!X.drag) { X.cur = REDUCED ? X.goal : X.cur + (X.goal - X.cur) * (1 - Math.exp(-dt * 9)); if (Math.abs(X.goal - X.cur) < 0.3) X.cur = X.goal; }
+    if (X.cur !== X.drawn) {
+      const dpr = window.devicePixelRatio || 1, r = Math.round(X.cur * dpr) / dpr;      // by whole screen pixels
+      track.style.transform = `translate3d(${-r}px, 0, 0)`; curve(-r); fadeByPlace(-r); X.drawn = X.cur;
+    }
+    developAll(dt);
+    requestAnimationFrame(frame);
+  }
+  addEventListener('wheel', (e) => {
+    e.preventDefault(); const k = e.deltaMode === 1 ? 34 : e.deltaMode === 2 ? innerWidth : 1, d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    X.goal = clamp(X.goal + d * k, 0, X.max);
+  }, { passive: false });
+  view.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && e.button) return; X.dragged = false; X.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, s0: X.cur, axis: null, v: 0, t: performance.now() }; });
+  addEventListener('pointermove', (e) => {
+    const d = X.drag; if (!d || e.pointerId !== d.id) return;
+    if (e.pointerType === 'mouse' && !e.buttons) { X.drag = null; return; }
+    const dx = e.clientX - d.x, dy = e.clientY - d.y;
+    if (!d.axis) { if (Math.max(Math.abs(dx), Math.abs(dy)) < 6) return; d.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'; X.dragged = true; }
+    const now = performance.now(), to = clamp(d.s0 - (d.axis === 'x' ? dx : dy), 0, X.max);      // left or up moves it on, as a page would
+    d.v = d.v * 0.5 + 0.5 * (to - X.cur) / Math.max(4, now - d.t) * 1000; d.t = now; X.cur = X.goal = to;
+  });
+  const drop = (e) => { const d = X.drag; if (!d || (e.pointerId !== undefined && e.pointerId !== d.id)) return;
+    X.goal = clamp(X.cur + (d.axis && performance.now() - d.t < 90 ? clamp(d.v * 0.28, -1600, 1600) : 0), 0, X.max); X.drag = null; };      // a quick flick carries it on a little
+  addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
+  view.addEventListener('click', (e) => { if (X.dragged) { e.preventDefault(); e.stopPropagation(); X.dragged = false; } }, true);      // a drag that ends on a picture is not a click on it
+  addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const W = innerWidth, by = { ArrowRight: 0.45, ArrowDown: 0.45, ArrowLeft: -0.45, ArrowUp: -0.45, PageDown: 0.9, PageUp: -0.9 }[e.key];
+    if (by) X.goal = clamp(X.goal + by * W, 0, X.max); else if (e.key === 'Home') X.goal = 0; else if (e.key === 'End') X.goal = X.max; else return;
+    e.preventDefault();
+  });
+  // Only the keyboard moves the wall to what it reaches. Coming back to this tab or window, the browser gives focus back to whatever had it, and that is not a move
+  // (as a fix from the live site, 2026-11-26 did on the home page's wall: a picture you had clicked, its site open in a new tab, brought the wall round to it again when you came back); nor is a click.
+  let backTo = null; addEventListener('blur', (e) => { if (e.target === window) backTo = document.activeElement; });
+  view.addEventListener('focusin', (e) => { const back = e.target === backTo; backTo = null; if (back || !e.target.matches(':focus-visible')) return; const a = e.target.closest('.art'); if (a) X.goal = clamp(a._x + a._w / 2 - innerWidth / 2, 0, X.max); });      // the picture you tab to comes to the middle
+  view.addEventListener('scroll', () => { view.scrollLeft = 0; view.scrollTop = 0; });      // focusing a picture off screen must not scroll the view itself
+  addEventListener('resize', layout);
+
+  const start = () => { layout(); if (q.has('at')) X.cur = X.goal = clamp(+q.get('at'), 0, X.max); requestAnimationFrame(frame); };      // ?at=600 starts 600px along, for checking
+  Promise.all([window.brandReady, document.fonts && document.fonts.ready]).then(start, start);
+})();
+</script>
+<script>
+// TRIAL (2026-11-29): through the TV's glass. Arriving from it, the page develops from then into now (see .arrive-set) and the address loses its ?from=set.
+// Once someone has come in through the glass, the way home (our logo) goes back to the TV page, which brings them back out of the glass (tv-set.html?from=work).
+(() => {
+  const html = document.documentElement;
+  if (html.classList.contains('from-set')) {
+    const o = document.createElement('div'); o.className = 'arrive-set'; o.setAttribute('aria-hidden', 'true'); document.body.append(o);
+    setTimeout(() => o.classList.add('gone'), 350); setTimeout(() => o.remove(), 2000);
+    history.replaceState(null, '', location.pathname);
+  }
+  let via = false; try { via = sessionStorage.getItem('cys-via-set') === '1'; } catch (e) {}
+  if (via) document.querySelectorAll('a[href="index.html"]').forEach((a) => { a.href = 'index.html?from=work'; });      // (the TV page is the landing since 2026-11-30)
+  // Inside the TV page (2026-11-30): tv-set.html shows this page live behind its glass, and goes in to it. Here its links open their pages in the whole window, and our
+  // logo asks the TV page to bring you back out of the glass.
+  if (window.top !== window && new URLSearchParams(location.search).has('inside')) {
+    document.querySelectorAll('a[href]').forEach((a) => {
+      if (a.matches('a.mark')) a.addEventListener('click', (e) => { e.preventDefault(); parent.postMessage({ cys: 'home' }, location.origin); });
+      else if (!a.target) a.target = '_top';
+    });
+  }
+})();
+</script>
+</body>
+</html>
