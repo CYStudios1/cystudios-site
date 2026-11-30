@@ -477,7 +477,16 @@ if (!/[?&](at|nospin|from)(=|&|$)/.test(location.search) && !matchMedia('(prefer
   .tv-set .foot .trust { display: flex; }
   .tv-set:not(.logos-colour) .trust .belt img { filter: url(#logo-grain); }      /* black and white, with a little grain (see #logo-grain) */
   .tv-set .foot .meta { justify-self: center; text-align: center; }
-  @media (max-width: 640px) { html.tv-set body:not(:has(.go.off)) .foot .meta { justify-self: start; text-align: left; margin-right: 132px; } }      /* a phone: a client's line stands beside their button, clear of it */
+  /* A phone's foot (2026-11-30, the user: "for mobile maybe we can have the text be on top of the trusted by and centered? and the logo ticker should be aligned with the
+     button horizontally and either go behind or fade into it"; before-phonefoot-index.html): what this is stands on top, centred across the whole width; under it, on the
+     button's own row and centre line, "Trusted By:" and the logos, which run the width of the row and fade out just before the button (it stands over the row's end). */
+  @media (max-width: 640px) {
+    html.tv-set .foot { left: var(--edge); right: var(--edge); bottom: var(--edge-b); grid-template-columns: minmax(0, 1fr); row-gap: 12px; min-height: 0; }
+    html.tv-set .foot .meta { grid-area: 1 / 1; justify-self: center; text-align: center; margin: 0; }
+    html.tv-set .foot .trust { grid-area: 2 / 1; height: 48px; }
+    html.tv-set .trust .ticker { flex: 1 1 auto; -webkit-mask: linear-gradient(90deg, transparent, #000 32px, #000 calc(100% - var(--go-w, 132px) - 48px), transparent calc(100% - var(--go-w, 132px) - 8px));
+                                 mask: linear-gradient(90deg, transparent, #000 32px, #000 calc(100% - var(--go-w, 132px) - 48px), transparent calc(100% - var(--go-w, 132px) - 8px)); }
+  }
   .cap .ch { opacity: 0; animation: cap-on 1ms steps(1, end) forwards; }      /* each letter comes up at its turn (the script sets the delay), all at once, as a caption's do */
   @keyframes cap-on { to { opacity: 1; } }
   /* The button at the bottom right with the set: a box that turns with the wheel (see stepGo). Each side wears that client's colour; a side tipping away darkens. */
@@ -1238,7 +1247,7 @@ function stepGo(dt) {
   });
   const ea = entryAt(i0), eb = entryAt(i0 + 1), wa = ea ? faceWidth(ea) : null, wb = eb ? faceWidth(eb) : null;
   const w = wa === null ? wb : wb === null ? wa : wa + (wb - wa) * fr;
-  if (w) go.style.width = `${w.toFixed(1)}px`;
+  if (w) { go.style.width = `${w.toFixed(1)}px`; foot.style.setProperty('--go-w', `${Math.round(w)}px`); }      // (a phone's logos fade out just before it)
 }
 addEventListener('resize', () => { GO.w.clear(); });
 // ---------- into the glass, for Work (2026-11-29, the user: "you know the screen expand animation. Can we kind of do the opposite of that when someone clicks on work so we
