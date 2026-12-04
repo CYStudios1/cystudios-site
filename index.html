@@ -160,7 +160,7 @@
   .line > * { position: absolute; top: calc(var(--lh) * -.5); height: var(--lh); margin: 0; }
   .lead { left: 0; opacity: .62; }      /* the first words ("We are", "This is") step back to grey, so the name is the brightest thing in the sentence. 0.62 keeps them readable over the lightest sites */
   .say { position: absolute; right: 0; top: 0; height: var(--lh); transform-origin: 100% 50%; white-space: nowrap; will-change: transform, opacity; }
-  .tail { left: 0; will-change: transform; }
+  .tail { left: 0; transform-origin: 0 50%; will-change: transform; }      /* (it grows from its left end, with our sentence: see BIG) */
   .tail b { font-weight: 500; color: var(--accent); }
   .hero:not(.on-paper) .tail b { color: var(--accent-light); }       /* lightened so it shows on a dark site */
   /* the wheel: the names sit round a drum that turns towards you. The name on the line is its front; four show above and four below, tipping away and fading. */
@@ -191,9 +191,9 @@
      our story, clients story, and trusted by should all be the same font size"; 14px before: before-one-row.html). */
   .trust { display: none; align-items: center; gap: 14px; margin: 0; min-width: 0; max-width: 100%; font: 500 12px/1.5 var(--face); color: var(--grey); white-space: nowrap; transition: opacity .3s ease; }
   .foot.ours .trust { display: flex; }
-  .trust .ticker { flex: 0 1 280px; min-width: 0; overflow: hidden; -webkit-mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
-  .trust .belt { display: flex; align-items: center; width: max-content; height: 26px; animation: belt var(--belt-dur, 12s) linear infinite; }
-  .trust .belt img { display: block; flex: none; margin-right: 28px; }
+  .trust .ticker { flex: 0 1 360px; min-width: 0; overflow: hidden; -webkit-mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
+  .trust .belt { display: flex; align-items: center; width: max-content; height: 36px; animation: belt var(--belt-dur, 12s) linear infinite; }
+  .trust .belt img { display: block; flex: none; margin-right: 36px; }
   @keyframes belt { from { transform: translateX(-33.3333%); } to { transform: none; } }      /* three copies of the logos: one copy's width each time round, to the right (2026-11-25, the user: "the logo ticker should be moving to the right"; to the left before: before-glow-ticker.html) */
   @media (prefers-reduced-motion: reduce) { .trust .belt { animation: none; } }
   /* The opening (2026-11-25, the user's request): on arrival the wheel rolls down through every client to our own line, and each client's site comes up behind as their name
@@ -202,6 +202,18 @@
      (The roll kept our paper behind it, with our words in place, before: before-intro-previews.html.) */
   .opening .nav, .opening .go { opacity: 0; visibility: hidden; pointer-events: none; }
   .opening .meta, .opening .trust { opacity: 0; transition: none; }      /* hidden from the first frame, not faded out (what we do shows on our line's foot now, so it would flash) */
+  /* a client's reel, beside their site (the script: showPost): Instagram's player in a frame like our prints, and under it a line saying whose it is */
+  .post { position: fixed; z-index: 5; right: calc(var(--edge) + 28px); top: 50%; width: 338px; transform-origin: 100% 50%; translate: 12px -54%; scale: var(--ps, 1); opacity: 0; pointer-events: none;
+          transition: opacity .5s ease, translate .7s cubic-bezier(.2, .8, .2, 1); }
+  .post.on { opacity: 1; translate: 0 -54%; pointer-events: auto; }
+  .post-frame { padding: 6px 6px 0; background: #FBFAF6; box-shadow: 0 0 0 1px rgba(23, 28, 12, .12), 3px 4px 0 rgba(23, 28, 12, .14), 7px 9px 0 rgba(23, 28, 12, .06); }      /* a print: the paper's edge round Instagram's player, and a strip along its foot saying whose it is */
+  .post-frame iframe { display: block; width: 326px; height: 630px; border: 0; background: #FFF; }      /* (its height is set to what the player says it needs: showPost) */
+  .post-cap { display: flex; align-items: center; gap: 6px; min-height: 34px; padding: 4px 6px; font: 500 12px/16px var(--face); color: var(--accent); text-decoration: none; }
+  .post-cap:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .post.pill { right: var(--edge); top: auto; bottom: calc(var(--edge-b) + 60px); width: auto; scale: 1; translate: 0 8px; }
+  .post.pill.on { translate: 0 0; }
+  .post.pill .post-cap { display: inline-flex; height: 40px; min-height: 0; padding: 0 16px; background: var(--page); color: var(--ink); font-size: 13px; box-shadow: 0 0 0 1px rgba(23, 28, 12, .10), 2px 3px 0 rgba(23, 28, 12, .10); }
+  @media (prefers-reduced-motion: reduce) { .post { transition: opacity .2s ease; translate: 0 -54%; } .post.pill { translate: 0 0; } }
   .go { position: fixed; z-index: 6; right: var(--edge); bottom: var(--edge-b); display: inline-flex; align-items: center; height: 48px; padding: 0 22px; font: 500 14px/1 var(--face); text-decoration: none; white-space: nowrap;      /* its corners follow the card's (the script sets them): square once the site fills the window */
         
         background: var(--who); color: var(--who-ink);
@@ -241,6 +253,7 @@
      us stands above what we do, at the left, and what we do stays in the middle. */
   .foot { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); column-gap: 24px; left: var(--edge); right: var(--edge); }
   .foot .meta { grid-area: 1 / 2; }
+  .foot.ours .meta { max-width: 28em; }      /* our story is two sentences: it stands on two lines (balanced), so Trusted By keeps its room beside it */
   .foot .trust { grid-area: 1 / 1; justify-self: start; }
   @media (max-width: 900px) { .foot { grid-template-columns: minmax(0, 1fr); row-gap: 12px; } .foot .meta { grid-area: 2 / 1; } .foot .trust { grid-area: 1 / 1; } .foot.ours .meta { justify-self: center; text-align: center; } }
   @media (min-width: 1001px) { .how { bottom: calc(var(--edge-b) + 40px + 22px); } }
@@ -275,10 +288,7 @@
   .then #media::after { content: ''; position: absolute; inset: 0; z-index: 2147483000; pointer-events: none; background: url(assets/grain.png) 0 0 / 400px 400px;
                         mix-blend-mode: multiply; opacity: 0; transition: opacity 1.6s ease; }      /* a little grain while it is the past */
   .then body:not(.on-paper) #media.past::after { opacity: .16; }
-  .then .strip .thumb canvas, .then .art .print { display: none; }
-  .then .strip .thumb img { -webkit-mask: none; mask: none; filter: grayscale(1) contrast(.88) brightness(1.04); transition: filter 1.2s cubic-bezier(.2, .7, .2, 1); }
-  @media (hover: hover) { .then .strip .thumb:hover img, .then #strip:has(.book:hover) .thumb img { filter: none; } .then #strip:has(.book:hover) .thumb img { transition-delay: var(--d, 0ms); } }
-  .then #strip:has(.book:focus-visible) .thumb img { filter: none; }
+  .then .art .print { display: none; }
   .then .memories img { filter: grayscale(1) contrast(.88) brightness(1.04); }
   /* One arrow everywhere (2026-11-25, the user: "I like the our story arrow. can we use that for all arrows"): Inter's own → at 12px, turned for the other ways
      (up, down, up and to the right), so every arrow on the site is the same shape and the same size, whatever the words beside it. */
@@ -324,7 +334,18 @@
      At the right, level with the sentence: on to our own story. Since 2026-11-27 that is a link to About, where the story now is (it pointed along the sideways wall before);
      Clients' Stories stays words only, nothing to press. Neither is underlined.
      Only their arrows move, nudging the way to go. They show only while our own line is on the wheel, and fade as you leave it (the script sets their strength). */
+  /* PROTOTYPE (2026-12-03, the user: our own line "is too bare ... I am thinking of maybe adding pictures"). A layer for pictures on our own line, under the sentence
+     and over the paper. It is empty unless the address asks for a trial: ?pics=<name> loads pics/<name>.css and pics/<name>.js, which fill it. It fades as you leave
+     our line, as the signposts do: the script sets its strength, and --on (0 to 1) and --turn (how far the wheel has turned from our line, in names) for a trial
+     that wants to do more with them. */
+  .pics { position: absolute; inset: 0; opacity: 0; pointer-events: none; --on: 0; --turn: 0; will-change: opacity; }      /* kept as a layer of its own, so fading it as the wheel turns is the graphics card's work, not a repainting of three photographs on every frame (2026-12-04: measured, 4 frames a second in a turn) */
+  .pics.away, .pics.away * { pointer-events: none !important; }      /* once it has faded right out, nothing in it can be pointed at (it is kept drawn, so coming back to our line does not have to draw it again) */
   .cues { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; }
+  /* PROTOTYPE (?reel): with our work behind our own line, the signpost and "Trusted By" stand on a site, not on paper, so they take the quieter paper colour the line at
+     the foot takes on a client's line, and the logos are shown in paper white (their own colours are made for paper). */
+  .reel .cue, .reel .trust { transition: color .6s ease; } .reel .trust .belt img { transition: filter .6s ease; }
+  .reel body:not(.on-paper) .cue, .reel body:not(.on-paper) .trust { color: color-mix(in srgb, var(--page) 74%, transparent); }
+  .reel body:not(.on-paper) .trust .belt img { filter: brightness(0) invert(1); }
   .cue { position: absolute; margin: 0; display: flex; align-items: center; gap: 6px; font: 500 12px/16px var(--face); color: var(--grey); white-space: nowrap; }
   .cue.up { left: 50%; top: calc(var(--top) + 4px); transform: translateX(-50%); flex-direction: column; gap: 4px; }      /* the pair is centred on the logo's line at the top left */
   .cue.right { right: var(--edge); top: 50%; transform: translateY(-50%); }
@@ -338,25 +359,15 @@
   @media (prefers-reduced-motion: reduce) { .cue .arrow { animation: none; } }
   @media (max-width: 640px) { .cue.right { top: calc(var(--say-end, var(--strip-end, 50%)) + 14px); transform: none; }
                               .cue.right.beside { top: 50%; transform: translateY(-50%); } }      /* a short phone: no room for it above our button (2026-11-25), so it stands level with the sentence, as on a wide window */      /* a phone: the sentence, the strip and what we do fill the middle, so it sits just under them, still at the right */
-  /* A strip of the work under our line (2026-11-25, the user's request, after two references they shared: a row of pictures under a title). All nine sites in one row,
-     in alphabetical order and all the same size, printed in our dots, as the work on the wall is before it comes into view. Point at one and it develops into the site,
-     its colour coming down from the top; press it and the wheel turns to that client. It belongs to our own line: it fades as you leave it, as the signposts do.
-     The script sets its size (about half the window across, the whole width on a phone) and prints it. On a phone or an upright tablet it shows each site's phone page. */
+  /* Under our line there was a strip of the work (2026-11-25): all nine sites in one row, printed in our dots, each developing into its site when pointed at, with
+     Book a free call as its middle tile. Taken out 2026-12-03 (the user: "we can get rid of the accordion slideshow below We are Cy Studios"; that page is commit a634ccc).
+     What is left is the button's holder, which keeps the strip's name: the script centres it under the wheel, and it fades as you leave our line, as the signposts do. */
   .strip { position: absolute; left: 0; top: 0; z-index: 3; display: flex; gap: 4px; opacity: 0; pointer-events: none; }
-  .strip .thumb { position: relative; flex: none; display: block; padding: 0; border: 0; background: none; cursor: pointer; overflow: hidden; box-shadow: 0 0 0 1px rgba(23, 28, 12, .08); }      /* a hairline, as on the wall */
-  .strip canvas, .strip img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
-  .strip img { object-fit: cover; object-position: top; -webkit-user-drag: none;
-               -webkit-mask: linear-gradient(#000 33.3%, transparent 66.6%) 0 100% / 100% 300% no-repeat; mask: linear-gradient(#000 33.3%, transparent 66.6%) 0 100% / 100% 300% no-repeat;
-               transition: -webkit-mask-position .5s cubic-bezier(.2, .7, .2, 1), mask-position .5s cubic-bezier(.2, .7, .2, 1); }      /* the site lies over its print, hidden below a soft edge */
-  @media (hover: hover) { .strip .thumb:hover img { -webkit-mask-position: 0 0; mask-position: 0 0; } }      /* pointing brings its colour down over the print */
-  @media (prefers-reduced-motion: reduce) { .strip img { transition: none; } }
-  /* Book a free call: the strip's middle tile, in the place of the fifth picture and exactly the pictures' size, so the strip still reads as one row of nine
-     (2026-11-25, the user: "out of the 9 images only the center one should have been replaced by the button and they should all be the same size").
-     In our violet with paper words (5.6 to 1), and it says only "Book →" (the user: "make the book a free call be violet and only be book with the arrow but when hovered
-     it goes to book a free call and elongates the button"). Pointed at, or reached by the keyboard, it opens out on one line to "Book a free call →": it grows the same
-     way either side, over the pictures beside it, which stay where they are, at the pictures' height, in half a second, easing out as the menu's words roll.
-     (Persimmon, or butter with ?cta=butter, saying all of it in the tile: before-violet-book.html.) Its words are as large as the tile allows, 14, 12 or 10px (the script
-     fits them and measures how far it opens); on a phone's narrow tile "Book" and its arrow stand one over the other. It comes in with the strip, at its turn. */
+  /* Book a free call: a button of its own, as tall as the page's other buttons (48px), centred under the wheel. In our violet with paper words (5.6 to 1), and it says
+     only "Book →" (2026-11-25, the user: "make the book a free call be violet and only be book with the arrow but when hovered it goes to book a free call and elongates
+     the button"). Pointed at, or reached by the keyboard, it opens out on one line to "Book a free call →", in half a second, easing out as the menu's words roll.
+     The script measures its two widths and places it (see placeBook). It comes in last on arrival.
+     (The middle tile of the strip of nine sites, at the pictures' size, until 2026-12-03: commit a634ccc. Persimmon, or butter, saying all of it: before-violet-book.html.) */
   .book { position: relative; z-index: 2; flex: none; display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap;
           width: var(--rest-w, 72px); margin: 0; font: 500 14px/18px var(--face); text-decoration: none; background: var(--accent); color: var(--on-accent);
           transition: filter .2s ease; }
@@ -364,26 +375,19 @@
   .book .b-in { display: block; }
   .book .more { display: inline-block; vertical-align: top; max-width: 0; overflow: hidden; }
   .book.ready .more { transition: max-width .5s cubic-bezier(0, 0, .2, 1); }
-  .book.stack { white-space: normal; text-align: center; } .book.stack .b-in { width: min-content; }      /* a phone's tile: "Book" over its arrow */
-  .book.stack:focus-visible { white-space: nowrap; } .book.stack:focus-visible .b-in { width: auto; }      /* opened from the keyboard, all of it on one line */
-  /* As it opens, the pictures make room for it and stay side by side (2026-11-25, the user: "the images should move as well and stay next to each other"; it opened over
-     them before: before-book-push.html): the row grows and moves back by half as much, so it grows the same either side and its middle stays in the middle of the window.
-     And every picture's print develops into the site, in colour, as one does when you point at it ("the pixels should transform into the actual site w colour"),
-     the two beside the button first and outward from there, 60ms apart. Both in half a second, easing out, as the button opens. */
+  /* As it opens, its holder moves back by half as much as it grows, so it grows the same either side and its middle stays in the middle of the window. */
   #strip { transition: translate .5s cubic-bezier(0, 0, .2, 1); }
   .book:focus-visible { width: var(--open-w); } .book:focus-visible .more { max-width: var(--more-w); }
   #strip:has(.book:focus-visible) { translate: calc(var(--grow, 0px) / -2) 0; }
-  #strip:has(.book:focus-visible) .thumb img { -webkit-mask-position: 0 0; mask-position: 0 0; transition-delay: var(--d, 0ms); }
   @media (hover: hover) {
     .book:hover { width: var(--open-w); filter: brightness(1.1); }
     .book:hover .more { max-width: var(--more-w); }
     #strip:has(.book:hover) { translate: calc(var(--grow, 0px) / -2) 0; }
-    #strip:has(.book:hover) .thumb img { -webkit-mask-position: 0 0; mask-position: 0 0; transition-delay: var(--d, 0ms); }
   }
   @media (prefers-reduced-motion: reduce) { #strip { transition: none; } }
   .book:active { translate: 0 1px; }
   @media (prefers-reduced-motion: reduce) { .book, .book .more { transition: none; } }
-  .bare .nav, .bare .foot, .bare .go, .bare .try, .bare .how, .bare .cues, .bare .strip, .bare .book, .bare .footer { display: none !important; }      /* ?bare: the page with no controls, to sit behind mock-ups of other layouts */
+  .bare .post, .bare .nav, .bare .foot, .bare .go, .bare .try, .bare .how, .bare .cues, .bare .pics, .bare .strip, .bare .book, .bare .footer { display: none !important; }      /* ?bare: the page with no controls, to sit behind mock-ups of other layouts */
   .still * { transition: none !important; }      /* ?still: no fades, for taking pictures of one moment */
 </style>
 </head>
@@ -402,6 +406,8 @@
 <main class="hero on-paper" id="hero" aria-label="We are CYStudios.">
   <div id="media" aria-hidden="true"></div>
   <div class="veil" aria-hidden="true"></div>
+  <!-- PROTOTYPE (2026-12-03): pictures on our own line. Empty unless the address asks for a trial with ?pics=<name> (the script: "the pictures on our own line") -->
+  <div class="pics away" id="pics" aria-hidden="true"></div>
   <h1 class="sr-only" id="said" aria-live="polite">We are CYStudios.</h1>
   <div class="fade" id="lineFade"><div class="line" id="line" aria-hidden="true">
     <div class="lead" id="lead"><span class="say">We are</span><span class="say">This is</span><span class="say">This is</span></div>
@@ -415,7 +421,7 @@
     <p class="cue up" aria-hidden="true"><span class="arrow arw up">→</span><span class="say-cue">Clients’ Stories</span></p>
     <!-- "Our Story →" at the right, a link to About, was here: taken out 2026-11-29 at the user's request (before-no-our-story.html). About is still in the nav. -->
   </div>
-  <!-- Book a free call: the strip's middle tile (2026-11-25, the user's request; the script puts it in the strip). Under the strip on its own just before: before-strip-tile.html -->
+  <!-- Book a free call, on its own under our line (the script puts it in its holder). The middle tile of a strip of all nine sites until 2026-12-03: commit a634ccc -->
   <a class="book" id="book" href="https://calendly.com/design-cy-studios/30min?utm_source=website&amp;utm_medium=home-strip" target="_blank" rel="noopener" aria-label="Book a free call (opens in a new tab)"><span class="b-in">Book<span class="more">&nbsp;a free call</span>&nbsp;<span class="arw ne">→</span></span></a>
 </main>
 
@@ -436,7 +442,6 @@ const LOOKS = !THEN && document.documentElement.dataset.brand === 'tv' && docume
 // the photo should be as sharp as we have it, so with our look on, the sites play from films recorded at twice the pixels (screenshots/tool/scroll-clip.mjs --hd;
 // the phone films at three times). ?hd=0 plays the old ones.
 const HD = LOOKS && q.get('hd') !== '0' ? '-hd' : '', FILMS = `assets/clips${HD}`;
-const GRAIN = new Image(); if (LOOKS) { GRAIN.onload = () => printStrip(); GRAIN.src = 'assets/film-grain.png'; }      // our grain, for then drawn on the strip (see thenPicture)
 // The paper is hanji: long mulberry fibres over a soft cloud (assets/hanji.png and hanji-cloud.png, made by screenshots/tool/hanji.mjs).
 // ?paper=grain shows the dust-fleck grain it had before, for comparing (paper-compare.html).
 if (q.get('paper') === 'grain') document.documentElement.style.setProperty('--paper', 'url(assets/grain.png) 0 0 / 400px 400px');
@@ -446,7 +451,8 @@ if (q.get('paper') === 'grain') document.documentElement.style.setProperty('--pa
 // tint: the colour their own site uses for its name, its seal or its buttons, read from the first frame of their film. on: whether ink or paper words read on it (all are 4.5 to 1 or better).
 const CLIENTS = [
   { file: '07-beauty-one',       name: 'Beauty One',       kind: 'beauty',    what: 'Beauty',                place: '',         url: 'https://beautyone.vercel.app/concepts/01-editorial-premium/index.html', tint: '#C9B9A0', on: 'ink' },
-  { file: '01-boyang',           name: 'Boyang',           kind: 'food',      what: 'Black goat soup house', place: 'Flushing', url: 'https://www.boyangkfoodnynj.com/', tint: '#984E4E', on: 'page' },
+  { file: '01-boyang',           name: 'Boyang',           kind: 'food',      what: 'Black goat soup house', place: 'Flushing', url: 'https://www.boyangkfoodnynj.com/', tint: '#984E4E', on: 'page',
+    post: 'https://www.instagram.com/p/Df23BInCB9E/' },      // post: a reel made for them by the creator we matched them with, shown beside their site once the wheel rests on them (see showPost)
   { file: '05-burgshaw',         name: 'Burg & Shaw',      kind: 'food',      what: 'Burgers and shawarma',  place: '',         url: 'https://burgshaw.com/', tint: '#FC7404', on: 'ink' },
   { file: '06-cafe-joie',        name: 'Cafe Joie',        kind: 'food',      what: 'Korean café',           place: 'Flushing', url: 'https://cafe-joie.vercel.app/', tint: '#1C2C44', on: 'page' },
   { file: '08-framer-site',      name: 'Colorbridge',      kind: 'community', what: 'Nonprofit creative community', place: '',  url: 'https://resourceful-contributors-601922.framer.app/', tint: '#6F689D', on: 'page' },
@@ -461,7 +467,10 @@ const CLIENTS = [
 // square: the top of their site photographed in a square window, for the camera roll of all clients (made by scroll-clip.mjs --square). The site lays itself out for the square, so nothing is cropped.
 // The first name on the wheel is our own: "We are CYStudios." Every other line reads "This is ..." and introduces a client.
 // Behind our own line is the bare hanji (with ?sheet=1, the proof sheet: all nine sites printed in our dots; see "the print", below the card).
-const US = { us: true, name: 'CYStudios', label: 'CYStudios', sub: 'A Digital Studio specializing in web, social, and creative experiences.', kind: 'all' };      // the user's words, 2026-11-25 ("Digital studio: websites, social media, influencer outreach" before: before-cta-centre.html)
+// DRAFT (2026-12-03), for the user to reword: our story at the foot of our own line, in the words of About's first lines ("We first started to help our parents' businesses
+// get a jump start through online media and marketing, and it worked. We want to do the same for you."), so the photographs round the sentence have their reason beside
+// them. Before it: 'A Digital Studio specializing in web, social, and creative experiences.' (the user's words, 2026-11-25).
+const US = { us: true, name: 'CYStudios', label: 'CYStudios', sub: 'A Digital Studio that began by helping our parents’ businesses grow online. Now we do the same for yours.', kind: 'all' };      // the user's words, 2026-11-25 ("Digital studio: websites, social media, influencer outreach" before: before-cta-centre.html)
 const FILTERS = [['all', 'All'], ['food', 'Food'], ['beauty', 'Beauty'], ['sport', 'Sport'], ['community', 'Community']];
 const STILL = q.has('still'), REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches, COARSE = matchMedia('(pointer: coarse)').matches;      // COARSE: a finger, not a mouse
 const mod = (n, m) => ((n % m) + m) % m, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), smooth = (v) => v * v * (3 - 2 * v);
@@ -479,11 +488,17 @@ CLIENTS.forEach((c) => {
   media.append(v); c.layer = v;
 });
 US.layer = document.createElement('div'); US.layer.className = 'layer paper on'; media.append(US.layer);
-if (LOOKS) ['lift', 'cap', 'grain'].forEach((k) => { const o = document.createElement('i'); o.className = `looks-over ${k}`; media.append(o); });      // over a client's card while it is then: see brand-tv.css
+if (LOOKS) ['wash'].forEach((k) => { const o = document.createElement('i'); o.className = `looks-over ${k}`; media.append(o); });      // (no 'grain' sheet on home since 2026-12-04: see brand-tv.css)      // over a client's card while it is then: see brand-tv.css
 
 // ---------- the roll
 // The list is a wheel: `at` is which name is on the line (it can sit between two while turning), and `goal` is the name it is settling on.
 let list = [], loop = true, at = 0, goal = 0, rest = 0, shown = null, pointed = null, wheeling = 0, drag = null, lh = 20, pitch = 27, widths = new Map(), leadW = 0, tailW = 0, rollX = 0;
+// Our own sentence is the headline (2026-12-03: "We are CYStudios." was the size of every client's line, 18px, the quietest thing on our own page between photographs
+// and a button; the user: "fix it"). As the wheel comes to rest on our name the sentence grows to BIG times its size, about its own name's middle, which stays in the
+// middle of the window; the names above and below move apart to make room, and line up with its first letter. As the wheel leaves, it is a line like any other again.
+// big is BIG, or as much of it as the window has room for (a phone: about 1.6); bigPush is how far the neighbours move apart; ?big=1 is the sentence as it was.
+const BIG = clamp(+q.get('big') || 2.4, 1, 4);
+let big = 1, bigPush = 0, usW = 0, gapW = 0, longW = 0;
 // The wheel shows nine names at once: the one on the line and four each side. STEP is the angle between neighbours; the drum's size follows from how far apart they sit at the front.
 const SHOW = 9, STEP = 16 * Math.PI / 180, GLIDE = 11.5;
 let half = 4;
@@ -507,28 +522,36 @@ function layout() {
   // (Before 2026-11-25 the line was centred for the longest client's name, so ours sat left of the middle: before-strip.html. A longer client's name runs on to the right,
   // but never past the window's edge.)
   // Our name itself, "CYStudios", stands in the very middle of the window (2026-11-25, the user: "centering CYStudios in the center viewport not We are CYStudios";
-  // the whole sentence was centred just before: before-narrow-centre.html), so "We are" sits to its left. It is on the same middle line as "Clients' Stories" and the strip.
+  // the whole sentence was centred just before: before-narrow-centre.html), so "We are" sits to its left. It is on the same middle line as "Clients' Stories" and Book a free call.
   const furthest = leadW + gap + longest + tailW;
   const left = clamp(innerWidth / 2 - (leadW + gap + widthOf(US.label) / 2), 16, Math.max(16, innerWidth - 16 - furthest));
   rollX = leadW + gap; line.style.left = `${left}px`; lead.style.width = `${leadW}px`; roll.style.left = `${rollX}px`; roll.style.width = `${longest}px`;
-  line.dataset.gap = gap; fitHalf(); layoutStrip();
+  usW = widthOf(US.label); gapW = gap; longW = longest;
+  // how large our own sentence may grow: BIG, less where its first words would pass the window's left edge or its full stop the right one (24px clear of each)
+  // On a wide window, where the photographs stand either side of it, it also follows the window's width (BIG from about 1700px across, 1.8 times at 1280), so they keep their room.
+  const want = isTall() ? BIG : clamp(innerWidth / 712, Math.min(1.6, BIG), BIG);
+  big = clamp(Math.min(want, 1 + (left - 24) / (usW / 2 + gap + leadW), (innerWidth - 24 - (left + rollX + usW / 2)) / (usW / 2 + tailW)), 1, BIG); bigPush = (big - 1) * fs * 0.55;
+  line.dataset.gap = gap; fitHalf(); placeBook();
 }
 // How many names show each side of the line: four, fewer if the list is short (so none appears twice) or the window is too short to hold them between the bar and the bottom row.
 const reach = (h) => Math.sin(h * STEP) * (pitch / STEP) + lh;
-// With the wheel going round again (2026-11-27) there are names below our own line too, so the strip of the work stands under the wheel, STRIP_GAP below the foot of
-// the furthest name showing (it was 36px under our sentence while nothing was below us: before-full-wheel.html). A short window shows fewer names, so the strip still fits above the line at the foot.
-const STRIP_GAP = 36;
+// With the wheel going round again (2026-11-27) there are names below our own line too, so Book a free call stands under the wheel, STRIP_GAP below the foot of
+// the furthest name showing. A short window shows fewer names, so the button still fits above the line at the foot. (Until 2026-12-03 a strip of the work stood here,
+// all nine sites in a row with the button as its middle tile: commit a634ccc.)
+const STRIP_GAP = 36, BOOK_H = 48;      // the button is as tall as the page's other buttons
+let footLine = Infinity;      // the top of the foot as it stands on our line (fitHalf measures it)
 const below = (h) => { const t = h * STEP, small = 1 - 0.24 * (1 - Math.cos(t)); return Math.sin(t) * (pitch / STEP) + (lh / 2) * small * Math.cos(t); };      // the foot of the h-th name below the line
-function stripSize() {      // the strip's width, and each tile's: a row about half the window across (the whole width on a phone), in the stills' own shape
-  const W = innerWidth, phone = W <= 640, n = thumbs.length + 1, gap = 4;      // the pictures and our tile
-  const SW = phone ? W - 32 : clamp(Math.round(W * 0.56), 420, 840), tw = (SW - gap * (n - 1)) / n, th = tw / (TALL ? 780 / 1688 : 1.6);      // a computer's shape, or a phone's
-  return { SW, tw, th };
-}
 function fitHalf() {
   let h = Math.min((SHOW - 1) / 2, Math.floor((Math.max(list.length, 2) - 1) / 2));
-  const room = innerHeight / 2 - (innerWidth <= 640 ? 124 : innerWidth <= 1000 ? 120 : 96);
-  const ft = document.querySelector('.foot'), footTop = ft.getBoundingClientRect().top - (parseFloat(getComputedStyle(ft).translate.split(' ')[1]) || 0);
-  const under = footTop - 16 - stripSize().th - STRIP_GAP - innerHeight / 2;      // how far below the line the wheel may reach and leave the strip room, 16px clear of the foot
+  const room = innerHeight / 2 - (innerWidth <= 640 ? 124 : innerWidth <= 1000 ? 120 : 96) - bigPush;      // (bigPush: on our line the names stand further from the line)
+  // The foot is measured as it stands on our own line, Trusted By over what we do, whichever line is showing (2026-12-03). The button shows only on our line, and on a
+  // phone the foot is tallest there. (It was measured as it happened to be, and on arrival it was still empty, so on a phone 360px wide or less the button stood on the logos.)
+  const ft = document.querySelector('.foot'), wasOurs = ft.classList.contains('ours'), wasSaid = meta.textContent;
+  ft.classList.add('ours'); meta.textContent = US.sub;
+  const footTop = ft.getBoundingClientRect().top - (parseFloat(getComputedStyle(ft).translate.split(' ')[1]) || 0);
+  ft.classList.toggle('ours', wasOurs); meta.textContent = wasSaid;
+  footLine = footTop;
+  const under = footTop - 16 - BOOK_H - STRIP_GAP - innerHeight / 2 - bigPush;      // how far below the line the wheel may reach and leave the button room, 16px clear of the foot
   while (h > 1 && (reach(h) > room || below(h) > under)) h--;
   half = h; hero.style.setProperty('--reach', `${reach(h)}px`);
 }
@@ -540,7 +563,7 @@ const ends = (v) => (loop ? v : clamp(v, 0, LAST()));
 function setList(kind) {
   const keep = shown;
   list = [...CLIENTS.filter((c) => kind === 'all' || c.kind === kind), US]; loop = true;
-  fitHalf(); layoutStrip();      // the strip stands under however many names now show
+  fitHalf(); placeBook();      // the button stands under however many names now show
   setWorks();                                                            // the big wheel of all the work carries the same clients
   const k = list.indexOf(keep); at = goal = rest = k >= 0 ? k : list.indexOf(US); intro = null;
   pool.forEach((p) => { p.i = null; });
@@ -553,31 +576,25 @@ function touched() { if (how) how.classList.add('seen'); }      // the hint is g
 // The logos who trust us, for the ticker at the foot of our own line (see .trust): [file in assets/old-logos/colour, name, its shape (width over height), its strength].
 // In their own colours since 2026-11-25 (the user: "can we have the logo ticker have colours"; in our ink, with Colorbridge lighter, before: before-black-contact.html).
 const TRUST = [['burg-shaw', 'Burg & Shaw', 180 / 160, 1], ['colorbridge', 'Colorbridge', 287 / 160, 1], ['nakwon-catering', 'Nakwon Catering', 446 / 160, 1], ['sool-story', 'Sool Story', 307 / 160, 1], ['tofu-story', 'Tofu Story', 176 / 160, 1]];
-const trust = document.getElementById('trust'), belt = document.getElementById('belt'), LOGO_AREA = 560, BELT_SPEED = 26;      // each logo covers 560 square pixels; the belt moves 26px a second
+const trust = document.getElementById('trust'), belt = document.getElementById('belt'), LOGO_AREA = 1250, BELT_SPEED = 26;      // each logo covers 1250 square pixels (560 until 2026-12-03: about 40 by 14, too small to read whose they were); the belt moves 26px a second
 (function fillBelt() {
   let one = 0;
   for (let copy = 0; copy < 3; copy++) TRUST.forEach(([file, name, shape, ink]) => {
     const im = new Image(), w = Math.sqrt(LOGO_AREA * shape), h = Math.sqrt(LOGO_AREA / shape);      // the same area for every logo: a wide one is lower, a squarer one taller
     im.src = `assets/old-logos/colour/${file}.png`; im.decoding = 'async'; im.alt = copy ? '' : name; if (copy) im.setAttribute('aria-hidden', 'true');
     im.style.width = `${w.toFixed(1)}px`; im.style.height = `${h.toFixed(1)}px`; im.style.opacity = ink; belt.append(im);
-    if (!copy) one += w + 28;
+    if (!copy) one += w + 36;
   });
   belt.style.setProperty('--belt-dur', `${(one / BELT_SPEED).toFixed(2)}s`);
 })();
-let intro = null, opening = false, cueShown = -1;
+let intro = null, opening = false, cueShown = -1, wheelStill = null;
+// el is at rest and shown `scale` times its size: if its layer was drawn for another size, it is drawn again (off its layer for a frame, and back on: see the frame loop)
+function sharp(el, scale) { if (Math.abs((el._drawn || 1) - scale) < 0.01) return; el._drawn = scale; el.style.willChange = 'auto'; requestAnimationFrame(() => { el.style.willChange = ''; }); }
 const cues = document.getElementById('cues'), ourStory = document.getElementById('ourStory');
-// the strip of the work under our line (see .strip): one picture for each client, in the order of the list, each its print with the site over it
-const bookBtn = document.getElementById('book');      // Book a free call, under our sentence
-const strip = document.createElement('div'); strip.className = 'strip'; strip.id = 'strip'; cues.after(strip);
-const thumbs = CLIENTS.map((c) => {
-  const b = document.createElement('button'); b.type = 'button'; b.className = 'thumb'; b.tabIndex = -1; b.setAttribute('aria-hidden', 'true'); b.c = c; b.key = '';      // the names on the wheel, and the list for the keyboard, already carry the same choice
-  b.cv = document.createElement('canvas'); b.im = document.createElement('img'); b.im.alt = ''; b.im.decoding = 'async'; b.im.draggable = false;
-  b.append(b.cv, b.im); strip.append(b);
-  b.onclick = () => { if (drag && drag.moved) return; const i = list.indexOf(c); if (i < 0) return; stopIntro(); touched(); goal = nearest(i); };      // the wheel turns to them
-  return b;
-});
-// the middle tile is Book a free call (2026-11-25, the user's request): it takes the fifth picture's place, so the strip is still nine across, four either side of it
-const BOOK_AT = Math.floor(thumbs.length / 2); thumbs.splice(BOOK_AT, 1)[0].remove(); strip.insertBefore(bookBtn, thumbs[BOOK_AT]);
+// Book a free call, under our line (see .book). Its holder is centred under the wheel and fades with the signposts. Until 2026-12-03 the holder was a strip of the work,
+// one picture for each client with the button as its middle tile (the user: "we can get rid of the accordion slideshow below We are Cy Studios"); it keeps the strip's name.
+const bookBtn = document.getElementById('book');
+const strip = document.createElement('div'); strip.className = 'strip'; strip.id = 'strip'; cues.after(strip); strip.append(bookBtn);
 // the face's own measures at a size, as the page lays it out: how far it reaches above and below the baseline, and how tall its capitals are
 const lettersAt = new Map(), letterPen = document.createElement('canvas').getContext('2d');
 function letters(fs) {
@@ -594,73 +611,72 @@ function placeOurStory() {
   const end = parseFloat(hero.style.getPropertyValue('--say-end')) || 0, footTop = ft.getBoundingClientRect().top - (parseFloat(getComputedStyle(ft).translate.split(' ')[1]) || 0);
   r.classList.toggle('beside', phone && end + 14 + 16 + 12 > footTop);      // it is 16px tall, and keeps 12px clear of the foot
 }
-// its size and place: a row about half the window across (the whole width on a phone), centred, under the wheel below our sentence (see STRIP_GAP)
-function layoutStrip() {
-  const W = innerWidth, H = innerHeight, { SW, tw, th } = stripSize();
-  const top = 2 * Math.round((H / 2 + below(half) + STRIP_GAP) / 2);      // under the wheel, to the even pixel (36px under our sentence's baseline before the wheel went round again: before-full-wheel.html)
-  strip.style.left = `${Math.round((W - SW) / 2)}px`; strip.style.top = `${top}px`; hero.style.setProperty('--strip-end', `${Math.round(top + th)}px`);
-  // Book a free call, the middle tile, the pictures' size, its words as large as fit: 14, 12 or 10px
-  // "Book →" as large as fits the tile (14, 12 or 10px, 6px clear each side), or on a phone's narrow tile "Book" over its arrow; and how far it opens for all of it
+// its size and place: as tall as the page's other buttons, "Book →" with 22px clear each side as they have, centred, under the wheel below our sentence (see STRIP_GAP);
+// and how far it opens for all of it
+function placeBook() {
+  const W = innerWidth, H = innerHeight, th = BOOK_H;
+  // under the wheel, to the even pixel. On a very short window (a phone on its side) one name each side is the fewest the wheel shows, so there the gap gives way,
+  // down to 12px, and the button keeps 16px clear of the foot
+  const wheelEnd = H / 2 + below(half) + bigPush, top = 2 * Math.round(Math.max(wheelEnd + 12, Math.min(wheelEnd + STRIP_GAP, footLine - 16 - th)) / 2);
   const inner = bookBtn.querySelector('.b-in'), more = bookBtn.querySelector('.more');
-  bookBtn.style.setProperty('--rest-w', `${tw}px`); bookBtn.style.height = `${th}px`; bookBtn.classList.remove('stack');
-  const fits = [14, 12, 10].some((fs) => { bookBtn.style.fontSize = `${fs}px`; bookBtn.style.lineHeight = `${fs + 4}px`; return inner.getBoundingClientRect().width + 12 <= tw; });
-  if (!fits) { bookBtn.style.fontSize = '12px'; bookBtn.style.lineHeight = '16px'; }
-  const moreW = Math.ceil(more.scrollWidth), openW = 2 * Math.ceil((inner.getBoundingClientRect().width + moreW + 32) / 2);      // all of it on one line, 16px clear each side, to the even pixel
-  bookBtn.style.setProperty('--more-w', `${moreW}px`); bookBtn.style.setProperty('--open-w', `${Math.max(openW, tw)}px`);
-  strip.style.setProperty('--grow', `${Math.max(openW, tw) - tw}px`);      // how much longer the row is while it is open
-  thumbs.forEach((b, i) => { const far = Math.abs((i < BOOK_AT ? i : i + 1) - BOOK_AT); b.style.setProperty('--d', `${(far - 1) * 60}ms`); });      // the two beside it develop first
-  bookBtn.classList.toggle('stack', !fits);
+  const restW = inner.getBoundingClientRect().width - more.getBoundingClientRect().width, moreW = Math.ceil(more.scrollWidth);      // "Book →" alone (also while it is open), and the words that open out
+  const tw = 2 * Math.ceil((restW + 44) / 2), openW = 2 * Math.ceil((restW + moreW + 44) / 2);      // to the even pixel, so its middle is the window's middle exactly
+  bookBtn.style.height = `${th}px`; bookBtn.style.setProperty('--rest-w', `${tw}px`); bookBtn.style.setProperty('--more-w', `${moreW}px`); bookBtn.style.setProperty('--open-w', `${openW}px`);
+  strip.style.left = `${Math.round((W - tw) / 2)}px`; strip.style.top = `${top}px`; strip.style.setProperty('--grow', `${openW - tw}px`);      // how much longer it is while it is open
+  hero.style.setProperty('--strip-end', `${Math.round(top + th)}px`); hero.style.setProperty('--say-end', `${Math.round(top + th)}px`); placeOurStory();
   if (!bookBtn.classList.contains('ready')) requestAnimationFrame(() => requestAnimationFrame(() => bookBtn.classList.add('ready')));
-  hero.style.setProperty('--say-end', `${Math.round(top + th)}px`); placeOurStory();
-  thumbs.forEach((b) => { b.style.width = `${tw}px`; b.style.height = `${th}px`; b._w = tw; b._h = th; const src = poster(b.c); if (b.im.getAttribute('src') !== src) b.im.src = src; });
-  printStrip();
+  bookBox = { x: Math.round((W - tw) / 2), y: top, w: tw, h: th, openW }; homeLaidOut();      // PROTOTYPE: the pictures on our own line are placed round it
 }
-// each picture's print: the same screen as the wall's, finer for these small pictures (about 36 dots across, never under 1.5px)
-function printStrip() {
-  const dpr = Math.min(2, window.devicePixelRatio || 1), ink = inkColour();
-  thumbs.forEach((b) => {
-    if (!b._w) return;
-    const w = b._w, h = b._h, cell = clamp(w / 36, 1.5, 4.2), im = pic(poster(b.c)), key = [w, h, dpr, im.src, +(im.complete && im.naturalWidth > 0), +GRAIN.complete].join();
-    if (key === b.key) return; b.key = key;
-    b.full = b.full || document.createElement('canvas'); b.full.width = b.cv.width = Math.round(w * dpr); b.full.height = b.cv.height = Math.round(h * dpr);      // the finished print, kept to build from
-    const x = b.full.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, h); x.fillStyle = ink;
-    if (im.complete && im.naturalWidth) { if (LOOKS) thenPicture(x, im, cover(im.naturalWidth, im.naturalHeight, w, h), w, h); else halftone(x, im, cover(im.naturalWidth, im.naturalHeight, w, h), { x: 0, y: 0, w, h }, cell); }      // with the TV look, then in place of our dots
-    if (b.build && !b.build.done) b.build.done = true;      // the window changed while it was being built: show it whole
-    b.cv.getContext('2d').drawImage(b.full, 0, 0);
-  });
+// ---------- PROTOTYPE (2026-12-03): the pictures on our own line
+// The user: our own line "is too bare when showing the We are CY Studios part I am thinking of maybe adding pictures"; then "photos of us working w clients and photos of
+// me david and our new partner Gary"; and, having none yet, "you can put placeholders or even diff ideas", "or use the 4 pics we have rn multiple times".
+// So several trials can be looked at side by side. ?pics=<name> loads pics/photos.js (which pictures there are), pics/base.css, and pics/<name>.css and pics/<name>.js,
+// and the trial fills the layer #pics. Without ?pics the layer is empty and the page is as it was. What a trial is given (window.CYHome):
+//   layer          the layer to fill: under the sentence, over the paper. It fades as you leave our line (its --on goes 1 to 0), and its --turn says how far the
+//                  wheel has turned from our line, in names: 0 on our line, 0.3 when our name has gone three tenths of the way to the next place up, -0.3 the other way
+//   zones()        where everything stands, in window pixels (see homeZones)
+//   onLayout(fn)   fn(zones): now if the page is laid out, and again every time it is laid out (the window changed)
+//   onArrive(fn)   fn(): once, when the opening has settled and our own line is showing (now, if it already has)
+//   reduced        true when less motion is asked for
+const pics = document.getElementById('pics'), TRIAL = q.get('pics') === 'none' ? null : /^[a-z0-9-]+$/.test(q.get('pics') || '') ? q.get('pics') : 'scrapbook', layoutFns = [], arriveFns = [];      // the scrapbook unless another is asked for (2026-12-03, the user, of the scrapbook: "Thats way better", then "fix it"); ?pics=none: no pictures
+let bookBox = null;      // where Book a free call stands, and how wide it opens (placeBook sets it)
+const safely = (fn, ...a) => { try { fn(...a); } catch (e) { console.error(e); } };      // a trial that fails must not stop the page
+const HOME = window.CYHome = { layer: pics, name: TRIAL, reduced: REDUCED, arrived: false, laidOut: false, zones: homeZones,
+  onLayout(fn) { layoutFns.push(fn); if (HOME.laidOut) safely(fn, homeZones()); }, onArrive(fn) { if (HOME.arrived) safely(fn); else arriveFns.push(fn); } };
+// where an element stands at rest: without the push it is given on arrival
+const restRect = (el) => { if (!el) return null; const b = el.getBoundingClientRect(); if (!b.width && !b.height) return null; const t = getComputedStyle(el).translate.split(' '); return { x: b.left - (parseFloat(t[0]) || 0), y: b.top - (parseFloat(t[1]) || 0), w: b.width, h: b.height }; };
+const around = (rects) => { const r = rects.filter(Boolean); if (!r.length) return null; const x = Math.min(...r.map((a) => a.x)), y = Math.min(...r.map((a) => a.y)); return { x, y, w: Math.max(...r.map((a) => a.x + a.w)) - x, h: Math.max(...r.map((a) => a.y + a.h)) - y }; };
+// Everything on our own line, as rectangles {x, y, w, h} in window pixels:
+//   wheel   the sentence and the names above and below it          book   Book a free call, as wide as it opens
+//   core    the two together with 24px round them: no picture may cover this
+//   cue     "Clients' Stories", top centre      mark, menu   our logo and the pages (down the left side on a wide window: side is true; along the foot otherwise)
+//   footTop where the foot begins (Trusted By and what we do, and the menu when it is along the foot)
+//   safe    the room pictures may use: inside the window's edge, right of a side menu, above the foot
+//   fields  the four parts of safe round the core: left and right of it (the full height of safe), top and bottom of it (the full width of safe). They overlap at the corners.
+function homeZones() {
+  const W = innerWidth, H = innerHeight, edge = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--edge')) || 16, nav = document.querySelector('.nav');
+  // (as it stands on our own line: the sentence at its full size, the names moved apart and in line with its first letter)
+  const lx = parseFloat(line.style.left) || 0, k1 = big - 1, wl = lx - k1 * (usW / 2 + gapW + leadW), nx = lx + rollX - k1 * usW / 2, wr = Math.max(nx + longW + tailW, nx + big * (usW + tailW));
+  const wheel = { x: wl, y: H / 2 - reach(half) - bigPush, w: wr - wl, h: reach(half) + below(half) + 2 * bigPush };
+  const book = bookBox ? { x: W / 2 - bookBox.openW / 2, y: bookBox.y, w: bookBox.openW, h: bookBox.h } : null, u = around([wheel, book]);
+  const core = { x: u.x - 24, y: u.y - 24, w: u.w + 48, h: u.h + 48 };
+  const mark = restRect(nav.querySelector('.mark')), menu = around([...nav.querySelectorAll('.pages a')].map(restRect)), side = !!menu && menu.h > 100;
+  const x0 = side ? Math.max(menu.x + menu.w, mark ? mark.x + mark.w : 0) + 32 : edge, y1 = Math.min(H - edge, footLine - 16);
+  const safe = { x: x0, y: edge, w: Math.max(0, W - edge - x0), h: Math.max(0, y1 - edge) }, sr = safe.x + safe.w, sb = safe.y + safe.h, cr = core.x + core.w, cb = core.y + core.h;
+  const fields = { left: { x: safe.x, y: safe.y, w: Math.max(0, core.x - safe.x), h: safe.h }, right: { x: cr, y: safe.y, w: Math.max(0, sr - cr), h: safe.h },
+                   top: { x: safe.x, y: safe.y, w: safe.w, h: Math.max(0, core.y - safe.y) }, bottom: { x: safe.x, y: cb, w: safe.w, h: Math.max(0, sb - cb) } };
+  const whole = (r) => r && { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.w), h: Math.round(r.h) };
+  return { W, H, edge, tall: TALL, side, wheel: whole(wheel), book: whole(book), core: whole(core), cue: whole(restRect(cues.querySelector('.cue.up'))), mark: whole(mark), menu: whole(menu), footTop: Math.round(footLine), safe: whole(safe),
+           fields: { left: whole(fields.left), right: whole(fields.right), top: whole(fields.top), bottom: whole(fields.bottom) } };
 }
-// The strip prints itself, one picture at a time, in pixels (2026-11-25, the user: "instead of it coming from outside can we have it form 1 by 1 in pixel form";
-// pushed in from the foot before: before-pixel-strip.html). Each picture is cut into squares PX wide. They land in no order over EACH ms, each first as a light square
-// of our violet, then, FLASH ms later, as that piece of the print, so the picture is pieced together and settles into its dots. The next picture starts GAP ms after.
-// Its frame (the hairline) comes with its first square. With less motion asked for, the strip is simply there.
-const PX = 6, EACH = 480, GAP = 120, FLASH = 110;
-function formStrip(delay) {
-  const start = performance.now() + delay;
-  thumbs.forEach((b, i) => {
-    if (!b.full) return;
-    const W = b.cv.width, H = b.cv.height, k = W / b._w, px = PX * k, cells = [];
-    for (let y = 0; y < H; y += px) for (let x = 0; x < W; x += px) cells.push({ x, y, w: Math.min(px, W - x), h: Math.min(px, H - y), t: start + (i < BOOK_AT ? i : i + 1) * GAP + Math.random() * EACH, s: 0 });      // its place in the row (our tile is the middle one)
-    b.build = { cells, left: cells.length, done: false };
-    b.cv.getContext('2d').clearRect(0, 0, W, H); b.style.boxShadow = 'none';
-  });
-  bookBtn.animate([{ opacity: 0 }, { opacity: 1 }], { duration: EACH, delay: Math.max(0, start - performance.now()) + BOOK_AT * GAP + EACH / 2, easing: 'ease-out', fill: 'backwards' });      // our tile, at its turn
-  const ink = inkColour();
-  const step = (now) => {
-    let busy = false;
-    thumbs.forEach((b) => {
-      const f = b.build; if (!f || f.done) return;
-      const x = b.cv.getContext('2d');
-      f.cells.forEach((c) => {
-        if (c.s === 2) return;
-        if (now >= c.t + FLASH) { x.clearRect(c.x, c.y, c.w, c.h); x.drawImage(b.full, c.x, c.y, c.w, c.h, c.x, c.y, c.w, c.h); c.s = 2; f.left--; }      // the piece of the print
-        else if (now >= c.t && c.s === 0) { x.globalAlpha = 0.35; x.fillStyle = ink; x.fillRect(c.x, c.y, c.w, c.h); x.globalAlpha = 1; c.s = 1; b.style.boxShadow = ''; }      // a pixel of violet first
-      });
-      if (f.left <= 0) f.done = true; else busy = true;
-    });
-    if (busy) requestAnimationFrame(step);
-    else thumbs.forEach((b) => { b.style.boxShadow = ''; if (b.full) { const x = b.cv.getContext('2d'); x.clearRect(0, 0, b.cv.width, b.cv.height); x.drawImage(b.full, 0, 0); } });      // and whole, exactly
-  };
-  requestAnimationFrame(step);
+function homeLaidOut() { HOME.laidOut = true; if (!layoutFns.length) return; const z = homeZones(); layoutFns.forEach((fn) => safely(fn, z)); }
+function loadPics() {
+  if (!TRIAL) return;
+  document.documentElement.dataset.pics = TRIAL;
+  const css = (href) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; document.head.append(l); };
+  const js = (src) => new Promise((ok) => { const el = document.createElement('script'); el.src = src; el.onload = el.onerror = ok; document.head.append(el); });
+  css('pics/base.css'); css(`pics/${TRIAL}.css`); js('pics/photos.js').then(() => js(`pics/${TRIAL}.js`))
+    .then(() => { if (q.get('dot') !== 'none') { css('pics/dot.css'); return js('pics/dot.js'); } });      // CYimon, the logo's dot as a small helper (pics/dot.js). The page's own since 2026-12-04 (the user, of pushing this: "The push should include Cyimon tho"); ?dot=none: the page without him.
 }
 function stopIntro() { if (intro) { intro = null; goal = rest = Math.round(at); if (behind && behind.layer.play && !REDUCED && !allOpen) behind.layer.play().catch(() => {}); } }      // cut short: the site it stopped on plays its film
 // Once the opening roll has settled, everything round the wheel is pushed in from outside the window, one after another (2026-11-25, the user: "like they were displaced
@@ -680,7 +696,7 @@ function arrive() {
     const r = el && el.getBoundingClientRect(); if (!r || !r.width) return;      // (the line is not shown on a very short window)
     el.animate([{ translate: from[edge](r) }, { translate: '0 0' }], { duration: TIME, delay: i * STEP, easing: STEEP, fill: 'backwards' });
   });
-  formStrip(items.length * STEP);      // and last the strip of the work prints itself, in pixels, one picture after another
+  bookBtn.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 480, delay: items.length * STEP, easing: 'ease-out', fill: 'backwards' });      // and last, Book a free call (the strip of the work printed itself here, in pixels, before 2026-12-03)
 }
 // the stills the opening shows (the films' first frames), so each site is there when its name crosses the line; it waits for them at most 1.5 seconds
 function readyPreviews() {
@@ -688,6 +704,27 @@ function readyPreviews() {
   return Promise.race([Promise.all(CLIENTS.map((c) => { const im = pic(poster(c)); return im.decode ? im.decode().catch(() => {}) : null; })), wait(1500)]);
 }
 
+// ---------- PROTOTYPE (2026-12-03, ?reel): on our own line, our work plays behind the sentence
+// The user: our own line "is too bare"; then, of pictures set round the sentence on a wheel of their own: "thats so mid and its confusing bc we alr have a wheel".
+// So nothing is added. The page already has one way of showing who is on the line: their site comes up behind the sentence, as a card on the paper. Our own line was
+// the only one with nothing behind it. With ?reel, once the wheel has rested on "We are CYStudios." for REEL_START, the clients' sites come up behind it one after
+// another, in the wheel's own order, each for REEL_EACH, as the same card a client's line has (it never grows to the window: that is for the client's own line), and
+// in the same look a site has while you are choosing. While a site is showing, its name on the wheel comes forward, as a name you point at does, so the names read
+// as what they are: the work, and where to turn to for it. Turning the wheel does what it always did. With less motion asked for there is no reel.
+const REEL = q.has('reel') && !REDUCED, REEL_START = +q.get('reelstart') || 1500, REEL_EACH = +q.get('reeleach') || 4200, REEL_FADE = 1.1;
+if (REEL) document.documentElement.classList.add('reel');
+let reelLit = null, reelK = -1, reelT = 0, reelFrom = 0, reelFresh = false;
+function reelFor(e) {      // who is behind the line: e itself, or on our own line, once it has rested there, the client whose turn it is
+  if (!REEL || !e || !e.us || allOpen || opening || intro) { reelLit = null; reelFrom = 0; return e; }
+  const now = performance.now(), settled = !drag && at === goal, next = () => { const cs = list.filter((c) => !c.us); reelK = (reelK + 1) % cs.length; reelLit = cs[reelK]; reelT = now; reelFresh = true; };
+  if (!reelLit) {      // not begun: our paper, until the wheel has rested here a moment (so passing our line shows our paper, as it always has)
+    if (!settled) { reelFrom = 0; return e; }
+    if (!reelFrom) reelFrom = now;
+    if (now - reelFrom < REEL_START) return e;
+    next();
+  } else if (settled && now - reelT > REEL_EACH) next();
+  return reelLit;
+}
 // what changes when a new name reaches the line
 function show(e) {
   const says = e.us ? 'We are CYStudios.' : `This is ${e.name}.`;
@@ -712,6 +749,34 @@ function paint() {
     document.body.style.setProperty('--who', e.tint); document.body.style.setProperty('--who-ink', e.on === 'ink' ? 'var(--ink)' : 'var(--page)');
   }
   document.body.classList.toggle('on-paper', allOpen || paperBehind());
+  showPost(allOpen ? null : e);
+}
+// A client's reel (2026-12-04, the user: "for Boyang can we have it showcase the reels the infleucner we matched Boyang with", and the post's address: "Find the best
+// way to intergeat this for when we are previeiwng boyang"). A client with a `post` (an Instagram post) has it shown beside their site once the wheel has rested on
+// them: Instagram's own player, in a frame like our prints, with the creator's name on it as Instagram shows it. It is asked for only then (nothing of Instagram's is
+// loaded for a visitor who never stops on that client), and taken away again as the wheel leaves, so it cannot go on playing unseen. On a narrow or upright window
+// there is no room for the player beside the sentence: there it is a button that opens the reel on Instagram.
+// THE BETTER WAY, when there is a file: the reel's own video file, from the creator, as the client's `tallClip` (it is upright, as a phone's window is) and here in place
+// of Instagram's player: it would play at once, silently, with nothing of Instagram's round it. We have only the post's address so far.
+const postCard = document.createElement('aside'); postCard.className = 'post'; postCard.hidden = true; document.body.append(postCard);
+let postTimer = 0, postOf = null;
+// Instagram's player says how tall it is (as its own embed script is told): the frame is made that tall, so nothing of it is cut and nothing is left empty under it
+addEventListener('message', (ev) => { if (!/^https:\/\/(www\.)?instagram\.com$/.test(ev.origin) || typeof ev.data !== 'string') return; const f = postCard.querySelector('iframe'); if (!f || ev.source !== f.contentWindow) return;
+  try { const m = JSON.parse(ev.data), tall = m && m.type === 'MEASURE' && m.details && +m.details.height; if (tall > 200 && tall < 1400) { f.style.height = `${Math.round(tall)}px`; postCard.style.setProperty('--ps', Math.min(1, (innerHeight - 150) / (tall + 60)).toFixed(3)); } } catch (e) {} });
+function showPost(e) {
+  clearTimeout(postTimer);
+  if (postOf && postOf === e) return;
+  if (postOf) { postOf = null; postCard.classList.remove('on'); const f = postCard.querySelector('iframe'); if (f) f.remove(); setTimeout(() => { if (!postOf) postCard.hidden = true; }, 450); }
+  if (!e || !e.post || q.has('bare')) return;
+  postTimer = setTimeout(() => {
+    if (shown !== e || intro || allOpen || Math.abs(goal - at) > 0.02) return;
+    const wide = innerWidth >= 900 && innerWidth > innerHeight * 1.15, id = (e.post.match(/\/(?:p|reel)\/([^/?#]+)/) || [])[1]; if (!id) return;
+    postOf = e; postCard.classList.toggle('pill', !wide); postCard.style.setProperty('--ps', Math.min(1, (innerHeight - 150) / 690).toFixed(3));
+    postCard.innerHTML = wide
+      ? `<div class="post-frame"><iframe src="https://www.instagram.com/p/${id}/embed/" title="${e.name}’s reel, on Instagram" loading="lazy" scrolling="no" allow="autoplay; encrypted-media; picture-in-picture; clipboard-write" allowfullscreen></iframe><a class="post-cap" href="${e.post}" target="_blank" rel="noopener">A reel by the creator we matched ${e.name} with <span class="arw ne">→</span></a></div>`
+      : `<a class="post-cap" href="${e.post}" target="_blank" rel="noopener" aria-label="Watch ${e.name}’s reel on Instagram (opens in a new tab)">Watch their reel <span class="arw ne">→</span></a>`;
+    postCard.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => postCard.classList.add('on')));
+  }, 1500);
 }
 // What is behind the sentence, as it was when the page was first built: every name that crosses the line brings its site up, its film starts at once, and it comes and goes in a
 // soft fade of 0.7 seconds, so the sites flash by as the wheel turns.
@@ -793,24 +858,30 @@ function frame(now) {
     if (Math.abs(goal - at) < 0.0008 && now - wheeling > 110) { at = goal; if (Number.isInteger(goal)) rest = goal; }
   }
   const centre = Math.round(at), R = pitch / STEP;
+  // how near our own line the wheel is (1 on it, 0 from five eighths of a name away), and so how large our sentence is now (see BIG)
+  const nU = list.length, offU = at - list.indexOf(US), turnU = offU - nU * Math.round(offU / nU), usAt = Math.round(at - turnU), nearU = smooth(clamp(1 - Math.abs(turnU) * 1.6, 0, 1));
+  const K = 1 + (big - 1) * nearU, shiftK = (K - 1) * usW / 2, pushK = bigPush * nearU, grown = K > 1.001;
   // each name in the pool is given the next free place on the wheel
   const want = []; for (let i = centre - half - 1; i <= centre + half + 1; i++) if (entryAt(i)) want.push(i);
   const free = pool.filter((p) => !want.includes(p.i)); let f = 0;
   want.forEach((i) => { if (!pool.some((p) => p.i === i)) { const p = free[f++]; if (!p) return; p.i = i; p.h = 0; const e = entryAt(i); p.el.textContent = e.label; p.el.setAttribute('aria-label', e.name); } });
   free.slice(f).forEach((p) => { p.i = null; });
+  let lineEl = null, lineK = 1;
   pool.forEach((p) => {
     if (p.i === null) { p.el.style.display = 'none'; return; }
     const d = p.i - at, far = Math.abs(d), e = entryAt(p.i), turn = d * STEP;
     const edge = clamp((half + 0.6 - far) / 1.7, 0, 1);                 // only nine show: the last names each way fade out as they go round the back of the wheel
     // and they go out of focus: the name on the line is sharp, like the one person a camera is focused on, and the further round the wheel a name is, the softer it gets.
     // Pointing at a name brings it into focus.
-    p.h += ((pointed === e ? 1 : 0) - p.h) * (REDUCED ? 1 : 1 - Math.exp(-dt * 14));      // the hover eases in and out over about a sixth of a second
+    p.h += ((pointed === e || reelLit === e ? 1 : 0) - p.h) * (REDUCED ? 1 : 1 - Math.exp(-dt * 14));      // the hover eases in and out over about a sixth of a second
     const soft = Math.pow(clamp(far - 0.55, 0, 4), 1.3) * 0.6 * (1 - p.h);
     p.el.style.filter = soft > 0.05 ? `blur(${soft.toFixed(2)}px)` : 'none';
     p.el.style.display = edge <= 0 ? 'none' : '';
     // round the drum: down and back as it turns away from you, tipping as it goes
     const away = 1 - Math.cos(turn), small = 1 - 0.24 * away;         // further round the drum a name is a little smaller, and flatter because you see it edge on
-    p.el.style.transform = `translateY(${Math.sin(turn) * R}px) scale(${small}, ${small * Math.cos(turn)})`;
+    const mine = grown && p.i === usAt, k = mine ? K : 1, py = !grown || mine ? 0 : p.i > usAt ? pushK : -pushK;      // our name grows; the others move away from it
+    p.el.style.transform = `translate(${(-shiftK).toFixed(2)}px, ${(Math.sin(turn) * R + py).toFixed(2)}px) scale(${small * k}, ${small * Math.cos(turn) * k})`;
+    if (far < 0.02) { lineEl = p.el; lineK = k; }      // the name on the line, and the size it is shown at (see sharp)
     const faint = far < 0.5 ? 1 - far * 1.2 : 0.3 + 0.1 * Math.cos(turn);      // the front name is full strength; the rest sit at about a third, as on the reference
     p.el.style.opacity = (faint + Math.max(0, 0.95 - faint) * p.h) * edge;
     p.el.style.pointerEvents = edge < 0.3 ? 'none' : '';
@@ -819,22 +890,36 @@ function frame(now) {
   const n = list.length, off = at - list.indexOf(US), lean = clamp(loop ? off - n * Math.round(off / n) : off, -1, 1);
   says.forEach((el, j) => {
     const k = [0, 1, -1][j], turn = (k - lean) * STEP, far = Math.abs(k - lean), small = 1 - 0.24 * (1 - Math.cos(turn));
-    el.style.transform = `translateY(${Math.sin(turn) * R}px) scale(${small}, ${small * Math.cos(turn)})`;
+    el.style.transform = `translate(${(-shiftK - (K - 1) * gapW).toFixed(2)}px, ${(Math.sin(turn) * R).toFixed(2)}px) scale(${small * K}, ${small * Math.cos(turn) * K})`;
     el.style.opacity = clamp(1 - far * 1.3, 0, 1);
   });
   // the full stop follows the end of whichever name is on the line, gliding as the wheel turns
   const i0 = Math.floor(at), fr = smooth(at - i0), a = entryAt(i0) || entryAt(i0 + 1) || entryAt(ends(i0)), b = entryAt(i0 + 1) || a;      // pulled past an end, it holds on to the last name
-  tail.style.transform = `translateX(${rollX + widthOf(a.label) * (1 - fr) + widthOf(b.label) * fr}px)`;
+  tail.style.transform = `translateX(${(rollX - shiftK + widthOf(a.label) * (a === US ? K : 1) * (1 - fr) + widthOf(b.label) * (b === US ? K : 1) * fr).toFixed(2)}px) scale(${K})`;
+  // Sharp at rest, quick in motion (2026-12-04, the user, of going from a client's line to ours and back: "It j stutters when Im going back and forth and its trippy it
+  // like flashes and glitches"). The sentence's parts are layers kept for moving, which the browser draws once and then stretches: at 2.4 times their size that is soft.
+  // They were taken off their layers for as long as our sentence was large, to be drawn afresh at each size: but then they are painted into the layer under them, which
+  // is the size of the window, on every frame of the roll, and Chrome on the user's Mac fell from 54 frames a second to 40, with frames of 150ms (measured there, with
+  // and without ?big=1). Now nothing changes while the wheel turns. Once it has come to rest, a part shown at a size its layer was not drawn for is taken off its layer
+  // for one frame and put back, which draws it again at that size: so the letters are a little soft for the quarter second they are growing, and sharp as they stop.
+  if (!intro && Math.abs(goal - at) < 0.01) { says.forEach((el) => sharp(el, K)); sharp(tail, K); if (lineEl) sharp(lineEl, lineK); }
+  if (LOOKS) { const still = !intro && Math.abs(goal - at) < 0.01; if (still !== wheelStill) { wheelStill = still; media.classList.toggle('still', still); } }      // the grain of the then look is drawn only while the wheel rests (brand-tv.css)
   if (!intro) {
     // every name that crosses the line brings its site up behind it, so the sites flash by as the wheel turns
     const e = entryAt(centre);
     if (e && e !== shown) show(e);
-    showBehind(shown);
+    const back = reelFor(shown); showBehind(back); if (reelFresh) { back.dur = REEL_FADE; reelFresh = false; }      // (PROTOTYPE, ?reel: on our own line, the work in turn)
   } else if (intro.ready) showBehind(entryAt(centre) || US);      // the opening roll: each client's site comes up behind as their name crosses the line (the words, the button and what is read aloud wait for the end)
   fadeBehind(dt);
   const n0 = list.length, off0 = at - list.indexOf(US), cueO = opening || allOpen ? 0 : clamp(1 - Math.abs(off0 - n0 * Math.round(off0 / n0)) * 1.6, 0, 1);      // the signposts: only on our own line (however many times the wheel has gone round)
-  if (Math.abs(cueO - cueShown) > 0.001) { cueShown = cueO; cues.style.opacity = strip.style.opacity = cueO.toFixed(3); strip.style.pointerEvents = cueO > 0.5 ? 'auto' : 'none'; bookBtn.tabIndex = cueO > 0.5 ? 0 : -1; if (ourStory) { ourStory.style.pointerEvents = strip.style.pointerEvents; ourStory.tabIndex = bookBtn.tabIndex; } }      // and the strip of the work
+  // What stands on our own line (the signposts, Book a free call, the pictures) is on our PAPER, so it comes only as fast as the paper does (2026-12-04, the user: "when im
+  // switching from client preview to CY stidios theres visual glitches"). The wheel is on our line in a quarter of a second, but our paper takes 0.7 seconds to cover
+  // the client's site: with the wheel alone deciding, the photographs and the button stood over the client's own site for half a second (recorded frame by frame).
+  // paperO: how much of what is behind the sentence is our paper: our layer's strength, less any site still showing over it.
+  const paperO = REEL ? 1 : clamp((US.o > 0 ? US.o : 0) * (1 - Math.max(0, ...CLIENTS.map((c) => (c.z > US.z && c.o > 0 ? c.o : 0)))), 0, 1), oursO = cueO * paperO;      // (?reel puts the work behind our own line on purpose)
+  if (Math.abs(oursO - cueShown) > 0.001) { cueShown = oursO; cues.style.opacity = strip.style.opacity = pics.style.opacity = oursO.toFixed(3); pics.classList.toggle('away', oursO <= 0.001); pics.style.setProperty('--on', oursO.toFixed(3)); pics.style.setProperty('--turn', (off0 - n0 * Math.round(off0 / n0)).toFixed(4)); strip.style.pointerEvents = cueO > 0.5 ? 'auto' : 'none'; bookBtn.tabIndex = cueO > 0.5 ? 0 : -1; if (ourStory) { ourStory.style.pointerEvents = strip.style.pointerEvents; ourStory.tabIndex = bookBtn.tabIndex; } }      // and Book a free call
   stepCard(dt, now);
+  if (!HOME.arrived && !opening && cueO > 0.5) { HOME.arrived = true; arriveFns.splice(0).forEach((fn) => safely(fn)); }      // PROTOTYPE: the pictures on our own line come in
   if (opening && !intro && (behind !== US || US.p >= 1)) arrive();      // settled on our own line with our paper whole, or stopped on a client by the visitor
   if (allOpen || flying) stepBig(dt);
   requestAnimationFrame(frame);
@@ -990,8 +1075,8 @@ function stepCard(dt, now) {
 addEventListener('resize', cardBox);
 
 // ---------- the print: a site printed in our dots on the hanji, the way a printer pulls a proof of every page before the colour run.
-// It is used on the strip of the work under our line (work.html has its own copy for the work, which develops as it comes into view),
-// and, with ?sheet=1, behind our own line as the proof sheet (2026-11-25, all nine in a 3×3 grid; moved to the wall the same day at the user's request: before-wall-print.html).
+// It was used, until 2026-12-03, on the strip of the work under our line (work.html has its own copy for the work, which develops as it comes into view),
+// and it is still used, with ?sheet=1, behind our own line as the proof sheet (2026-11-25, all nine in a 3×3 grid; moved to the wall the same day at the user's request: before-wall-print.html).
 // The screen is the one from the first loading screen and the All Work grid: round dots on a 45 degree lattice CELL px apart, swelling where the picture is darker.
 // On a phone the pictures are smaller, so the screen is finer there (3px), and each keeps about as much of its site.
 // INK is how much of the paper the darkest part covers (0.42), so the darkest sites stay a mid violet. FLOOR is the faint tint even white is printed with, as a proof is,
@@ -1000,23 +1085,13 @@ const MID = q.has('mid') ? clamp(+q.get('mid'), 0, 1) : null;
 const SHEET = { on: q.get('sheet') === '1', cell: +q.get('sheetcell') || 4.2, phoneCell: +q.get('sheetcell') || 3, ink: +q.get('sheetink') || 0.42, floor: q.has('floor') ? +q.get('floor') : 0.035, key: '', pics: new Map() };
 const sheet = document.createElement('canvas'); sheet.className = 'sheet'; sheet.setAttribute('aria-hidden', 'true'); if (SHEET.on) { US.layer.append(sheet); document.body.classList.add('sheet-on'); }
 function pic(src) {      // the stills, loaded once for printing (the films use the same ones as their first frame)
-  if (!SHEET.pics.has(src)) { const im = new Image(); im.decoding = 'async'; im.onload = () => { printSheet(); printStrip(); }; im.src = src; SHEET.pics.set(src, im); }
+  if (!SHEET.pics.has(src)) { const im = new Image(); im.decoding = 'async'; im.onload = () => printSheet(); im.src = src; SHEET.pics.set(src, im); }
   return SHEET.pics.get(src);
 }
 // the part of a picture that a box w by h shows when the picture covers it, centred across and from the top (object-fit: cover; object-position: top)
 const cover = (pw, ph, w, h) => { const s = Math.max(w / pw, h / ph); return { x: (pw - w / s) / 2, y: 0, w: w / s, h: h / s }; };
 const inkColour = () => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#5F48DA';      // our violet
 const probe = document.createElement('canvas'), pc = probe.getContext('2d', { willReadFrequently: true });
-// Then, drawn (2026-11-29, with the TV look on, where the dot print was): the picture itself, nothing darker than our ink and nothing brighter than our page,
-// and a breath of our grain; the canvas then takes the --then filter (brand-tv.css). Now, the clear picture, develops over it.
-function thenPicture(x, im, src, w, h) {
-  const css = getComputedStyle(document.documentElement);
-  x.drawImage(im, src.x, src.y, src.w, src.h, 0, 0, w, h);
-  x.globalCompositeOperation = 'lighten'; x.fillStyle = css.getPropertyValue('--ink').trim(); x.fillRect(0, 0, w, h);
-  x.globalCompositeOperation = 'darken'; x.fillStyle = css.getPropertyValue('--page').trim(); x.fillRect(0, 0, w, h);
-  if (GRAIN.complete && GRAIN.naturalWidth) { x.globalCompositeOperation = 'overlay'; x.globalAlpha = .3; x.fillStyle = x.createPattern(GRAIN, 'repeat'); x.fillRect(0, 0, w, h); x.globalAlpha = 1; }
-  x.globalCompositeOperation = 'source-over';
-}
 // Prints the part src {x, y, w, h} of picture im into the rectangle R of the 2D context x, in our dots. The lattice runs on from the context's own corner.
 function halftone(x, im, src, R, cell) {
   const d = cell / Math.SQRT2;      // rows d apart, dots 2d apart along a row, every other row moved along by d
@@ -1284,7 +1359,7 @@ drum.addEventListener('pointerleave', () => setHot(null));
 Promise.all([window.faceReady, window.brandReady]).then(() => document.fonts ? document.fonts.load(`500 18px ${getComputedStyle(document.documentElement).getPropertyValue('--face')}`).catch(() => {}) : null).then(() => {      // the face on the page (Inter, or the one ?face= asks for), and the seal brand's serif when it is on
   const opens = !q.has('at') && !q.has('nospin') && !REDUCED;
   if (opens) document.body.classList.add('opening');      // before anything is laid out, so nothing that waits for the end of the roll shows for a moment first
-  layout(); setList('all'); show(US); showBehind(US, true);
+  layout(); setList('all'); show(US); showBehind(US, true); loadPics();
   if (opens) {      // the opening roll: it holds on the first name with its site behind for a moment, then rolls down to ours
     intro = { t0: Infinity, dur: INTRO, turns: list.indexOf(US), ready: false }; at = 0; opening = true; document.body.classList.add('opening');
     readyPreviews().then(() => { if (intro) { intro.ready = true; intro.t0 = performance.now() + 350; } });

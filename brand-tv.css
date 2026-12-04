@@ -51,11 +51,17 @@ html[data-brand="tv"] .pin path { stroke: #FDEDCD; }
    our page, and grain. NOW is the photo or film itself, clear and untouched, from the sharpest copy we have (a client's site fills the window from a film recorded
    at twice the pixels: assets/clips-hd).
    Where a picture can move, it comes up as then and develops into now: a client's line on the wheel (as their card grows to the window), the work on the Work page
-   (then is drawn where the dot print was, and the site develops over it), the strip under our line (point at a picture). Pictures that wait (All Work, Services,
+   (then is drawn where the dot print was, and the site develops over it). Pictures that wait (All Work, Services,
    our parents' photographs on About) are then. ?screen=0 shows every picture untouched. */
 html[data-brand="tv"][data-screen="on"] {
   --then: saturate(.8) contrast(.88) brightness(1.04) sepia(.08) blur(.35px);
   --now: saturate(1) contrast(1) brightness(1) sepia(0) blur(0px);      /* nothing at all, in the same five steps as then, so one becomes the other smoothly */
+  /* The same two for a client's film on home, without the softness (2026-12-03). A blur on a film as large as the window is redrawn for every frame of the film, and
+     measured in the owner's Chrome it was most of the lag on home: turning from client to client ran at about 30 frames a second with it and 57 without (the card
+     growing to the window, 42 and 54). A third of a pixel of softness cannot be seen on a film behind the veil for the second it is "then". Photographs and the
+     work's stills, which are small and still, keep --then and its softness. */
+  --then-film: saturate(.8) contrast(.88) brightness(1.04) sepia(.08);
+  --now-film: saturate(1) contrast(1) brightness(1) sepia(0);
   --develop: 1.6s cubic-bezier(.2, .7, .2, 1);
   --grain: url(assets/film-grain.png) 0 0 / 192px 192px;
 }
@@ -64,19 +70,25 @@ html[data-brand="tv"][data-screen="on"] {
   50% { background-position: -17px -91px; } 67% { background-position: 47px 71px; } 83% { background-position: -97px 13px; }
 }
 
-/* Home: a client's site is then until the wheel has rested on them, and develops into now as their card grows (the script: thenAndNow) */
-html[data-brand="tv"][data-screen="on"] .layer:not(.paper) { filter: var(--then); transition: filter var(--develop); }
-html[data-brand="tv"][data-screen="on"] .layer.now { filter: var(--now); }
+/* Home: a client's site is then until the wheel has rested on them, and develops into now as their card grows (the script: thenAndNow).
+   Then is a WASH now, not a filter (2026-12-04, the user, of turning from a client's line to ours and back: "It j stutters when Im going back and forth and its
+   trippy it like flashes and glitches"). Until then each film wore the filter --then-film, and three sheets the size of the window lay over them, blended (lighten
+   to our ink, darken to our page, the grain as an overlay). A filter on a film, and a blended sheet over one, are each drawn again for every frame, at the window's
+   full size. Measured in the user's Chrome, five turns there and back in one visit: 42 frames a second as it was (a third of the frames late), 52 without the
+   three sheets, 59 without the sheets or the filters. So:
+     - the wash: one sheet of our page's own colour at 15 in 100 over the films, not blended. It does what the filter and two of the sheets did, near enough (the
+       darks lifted towards our ink, the lights brought down towards our page, a little less colour and contrast, a little warmer), and costs almost nothing;
+     - the grain is not laid over the films on home any more (the script no longer makes its sheet; the rules below are kept for it). Kept at first, only
+       while the wheel rested: but a blended sheet the size of the window, redrawn twelve times a second, still cost 6 frames a second in a turn, measured
+       the same way, for a texture seen for a second or two after the wheel stops. Services, Contact and Work keep their grain: their pictures are small.
+   The films themselves wear no filter. (--then-film and --now-film are still defined above, for going back to the filter: .layer:not(.paper) wore the first, with
+   a transition of --develop, and .layer.now the second; the sheets were .looks-over.lift, our ink, lighten, and .looks-over.cap, our page, darken.) */
 html[data-brand="tv"][data-screen="on"] .looks-over { position: absolute; inset: 0; z-index: 2147483001; pointer-events: none; clip-path: var(--card, none); opacity: 0; transition: opacity var(--develop); }
-html[data-brand="tv"][data-screen="on"] .looks-over.lift { background: var(--ink); mix-blend-mode: lighten; }      /* nothing darker than our ink */
-html[data-brand="tv"][data-screen="on"] .looks-over.cap { background: var(--page); mix-blend-mode: darken; }       /* nothing brighter than our page */
+html[data-brand="tv"][data-screen="on"] .looks-over.wash { background: var(--page); }
 html[data-brand="tv"][data-screen="on"] .looks-over.grain { background: var(--grain); mix-blend-mode: overlay; animation: film-grain .5s steps(1, end) infinite; }
-html[data-brand="tv"][data-screen="on"] body:not(.on-paper) #media.past .looks-over.lift,
-html[data-brand="tv"][data-screen="on"] body:not(.on-paper) #media.past .looks-over.cap { opacity: 1; }
-html[data-brand="tv"][data-screen="on"] body:not(.on-paper) #media.past .looks-over.grain { opacity: .3; }      /* now has none */
-/* the strip under our line: each picture waits as then (drawn by the script where the dot print was, with its limits and grain), and pointing brings now down over it */
-html[data-brand="tv"][data-screen="on"] .strip .thumb canvas { filter: var(--then); }
-html[data-brand="tv"][data-screen="on"] .strip .thumb img { filter: none; }
+html[data-brand="tv"][data-screen="on"] body:not(.on-paper) #media.past .looks-over.wash { opacity: .15; }
+html[data-brand="tv"][data-screen="on"] body:not(.on-paper) #media.past.still .looks-over.grain { opacity: .3; }      /* now has none */
+html[data-brand="tv"][data-screen="on"] #media:not(.still) .looks-over.grain { transition: opacity .2s ease; }      /* (and it is off quickly as the wheel starts) */
 /* All Work waits as then, and so does a picture on its way into the page */
 html[data-brand="tv"][data-screen="on"] .fly > img, html[data-brand="tv"][data-screen="on"] .fly > video,
 html[data-brand="tv"][data-screen="on"] .slice { filter: var(--then); }

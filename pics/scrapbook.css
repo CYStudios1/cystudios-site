@@ -1,0 +1,57 @@
+/* PROTOTYPE trial (?pics=scrapbook, 2026-12-03, the user: "I just want it to showcase the photos obviosuly and maybe look like a scrapbook"; of the first build,
+   "Thats way better").
+   The hanji is the page of an album, and our photographs are stuck to it round the sentence. Each of our parents' four photographs is a print, whole, with a print's
+   white edge, lying at its own small angle, held by a strip of tape in our violet, with the hard, short shadow of paper lying on paper. Over the sentence are three
+   empty mounts, the corners an album holds a photograph by: Colin, David, Gary. (The mounts are gone, 2026-12-03: three empty frames in the best place on the page
+   read as a page not finished. When there are photographs of the three of us they are prints like the others: pics/photos.js.)
+   Tabs (the same day, the user: "can we add like dates like digi cams ... or smth in like marker writing. Make it the color of our logo for the marker and it should
+   had a tab at the bottom w the writing"): a small paper tab is tucked under the foot of each print, with its date written on it in marker, in our logo's violet;
+   each mount has one with the name. (The names were under the mounts in the signpost's italic before.) The dates are in pics/photos.js, and for now are guesses.
+   The marker hand is Covered By Your Grace (the script fetches it; Marker Felt, the Mac's own, was not liked: "I dont like the font").
+   On arrival each print is set down in its turn, white, and its picture comes out of the white as a photograph does when it is taken, and its date is written. Then, every so often, a print is
+   replaced: it is picked up and carried off, and another is laid in its place and comes out the same way (the script: lay, take, setDown). */
+.pics .sb-item { position: absolute; left: 0; top: 0; opacity: 0; scale: 1.06; transform-origin: 50% 50%;
+                 transition: opacity .45s ease calc(150ms + var(--i, 0) * 130ms), scale .95s cubic-bezier(.02, 1, .05, 1) calc(150ms + var(--i, 0) * 130ms); }
+.pics.lit .sb-item { opacity: 1; scale: 1; }
+/* A print is laid down, developed and dated by the script (lay, in pics/scrapbook.js), not by these: it is simply there once the layer is lit, and the script's
+   animations hold it back until its turn. The mounts still come in by the styles above. */
+.pics .sb-print { scale: 1; transition: none; }
+/* Once they are all down, pointing at a print lifts it a little off the page and over its neighbours, and its shadow falls further (a mouse only). */
+.pics .sb-print { pointer-events: auto; }
+.pics.settled .sb-item { transition: scale .5s cubic-bezier(.2, .8, .2, 1); }
+.pics.settled .sb-paper { transition: box-shadow .35s ease; }
+@media (hover: hover) {
+  .pics.settled .sb-print:hover { scale: 1.03; z-index: 9; }
+  .pics.settled .sb-print:hover .sb-paper { box-shadow: 0 0 0 1px rgba(23, 28, 12, .10), 4px 6px 0 rgba(23, 28, 12, .07), 9px 13px 0 rgba(23, 28, 12, .03); }
+}
+/* The layer stands just over the sentence's own box (which is as large as the window, and would otherwise be what the mouse is over), so a print can be pointed at.
+   No print is ever over the sentence, the names or the button, so nothing is covered by this. */
+html[data-pics="scrapbook"] .pics { z-index: 1; }
+/* with less motion asked for: nothing is set down, nothing lifts, nothing is replaced (the script does not start the changes) */
+@media (prefers-reduced-motion: reduce) { .pics .sb-item, .pics.settled .sb-item, .pics.settled .sb-paper { transition: none; } .pics .sb-item { scale: 1; } .pics.settled .sb-print:hover { scale: 1; } }
+/* a print: the white edge, and paper's shadow on paper (hard, no blur) */
+.pics .sb-paper { position: absolute; inset: 0; background: #FBFAF6; box-shadow: 0 0 0 1px rgba(23, 28, 12, .10), 2px 3px 0 rgba(23, 28, 12, .07), 5px 7px 0 rgba(23, 28, 12, .03); }
+.pics .sb-paper .pic { box-shadow: 0 0 0 1px rgba(23, 28, 12, .06); background: #E9E7E1; }
+/* The tape: a strip across the top edge (or a top corner), cut with pinking shears. The strip itself is drawn by ::before, so that the element can throw a shadow of
+   that cut shape while it is off the page (a change, 2026-12-04: the tape gives, the print drops, and the same tape is pressed on the next one; the script). */
+.pics .sb-tape { position: absolute; left: calc(50% - var(--tw, 34px)); top: calc(var(--th, 20px) * -.48); width: calc(var(--tw, 34px) * 2); height: var(--th, 20px); }
+.pics .sb-tape::before { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--accent) 30%, rgba(255, 255, 255, .25));
+                         clip-path: polygon(0 0, 3% 12.5%, 0 25%, 3% 37.5%, 0 50%, 3% 62.5%, 0 75%, 3% 87.5%, 0 100%, 100% 100%, 97% 87.5%, 100% 75%, 97% 62.5%, 100% 50%, 97% 37.5%, 100% 25%, 97% 12.5%, 100% 0); }
+/* The strip along a print's foot, the whole width of the photograph (2026-12-03, the user: "The tab should span like the whole pic"; before, a small slip tucked
+   under one end of the foot). It is part of the print's own paper, as the foot of an instant photograph is. What is written on it is in the page's own face, as the
+   sentence is, in our violet, the logo's colour (the user, of two marker hands: "I dont like the font"; then "Can you mock one w the same text as the CY Studios").
+   The script sets its height, its writing's size and which end. ?hand=marker: the marker hand again (Covered By Your Grace). &ink=dark: our ink. */
+.pics .sb-cap { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; white-space: nowrap; color: var(--accent);
+                font-family: var(--face); font-weight: 500; line-height: 1; letter-spacing: 0; }
+.pics .sb-cap b { display: block; font-weight: 500; }
+/* With where it was taken as well (2026-12-04, the user: "also include the location maybe?"): the date, a point, the place. Where the print is too narrow for both on
+   one line the place goes to a second line, and the strip, one line high, does not show it: so a small print has its date alone. */
+.pics .sb-cap.two { flex-wrap: wrap; align-content: flex-start; overflow: hidden; }
+.pics .sb-cap.two b { line-height: var(--strip, 26px); }
+.pics .sb-cap.two b + b::before { content: "\00B7"; margin: 0 .45em; }
+.pics.hand-marker .sb-cap { font-family: "Covered By Your Grace", "Bradley Hand", "Segoe Print", cursive; font-weight: 400; letter-spacing: .01em; }
+.pics.hand-marker .sb-cap b { font-weight: 400; translate: 0 -4%; }
+.pics.hand-dark .sb-cap { color: var(--ink); }
+/* The photographs in their own colour (2026-12-03: with the TV look's wash on them, on a pale page, nothing on our line had any weight but the button). On About they
+   keep the wash: there they are "then". (pics/base.css gives every trial's family photographs the wash; this comes after it.) */
+html[data-pics="scrapbook"] .pics.pics .sb-paper .pic.family img { filter: none; }

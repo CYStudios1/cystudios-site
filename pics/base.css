@@ -1,0 +1,22 @@
+/* PROTOTYPE (2026-12-03): what every trial of the pictures on our own line (?pics=<name>) starts from. A trial's own sheet, pics/<name>.css, is loaded after this one
+   and may change any of it. */
+
+/* one picture (made by CY_PHOTOS.make in pics/photos.js): the trial gives it its size and place */
+.pics .pic { position: absolute; left: 0; top: 0; margin: 0; overflow: hidden; background: #E9E7E1; box-shadow: 0 0 0 1px rgba(23, 28, 12, .1); }      /* the hairline our parents' photographs have on About */
+.pics .pic img { display: block; width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; user-select: none; }
+
+/* our parents' photographs wear here what they wear on About: black and white as the page was, soft and warm with the TV look (brand-tv.css: then), grey with its pictures off */
+.pics .pic.family img { filter: grayscale(1); }
+html[data-brand="tv"][data-screen="on"] .pics .pic.family img { filter: var(--then); }
+html[data-brand="tv"]:not([data-screen="on"]) .pics .pic.family img { filter: grayscale(1); }
+
+/* A stand-in, for a photograph we do not have yet: the paper, printed with a faint screen of our dots (the print a picture has before it develops), a hairline round it,
+   and a word at the foot saying whose it will be. */
+.pics .pic.stand-in {
+  background-color: color-mix(in srgb, var(--accent) 5%, var(--page));
+  background-image: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--accent) 30%, transparent) 0 1px, transparent 1.3px),
+                    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--accent) 30%, transparent) 0 1px, transparent 1.3px);
+  background-size: 8px 8px; background-position: 0 0, 4px 4px;      /* a 45 degree lattice, as our prints have */
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.pics .pic.stand-in .who { position: absolute; left: 10px; right: 10px; bottom: 8px; font: 500 12px/16px var(--face); color: var(--grey); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

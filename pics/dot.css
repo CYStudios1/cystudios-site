@@ -1,0 +1,48 @@
+/* PROTOTYPE trial (?dot, 2026-12-04, the user: "Crazy idea but I wanna try having one of the dots become like a cut assitant ... w cute pixel eyes and hed become
+   like a little assitant"; then "make dot smaller name him CYimon and he can be upright ... and have him move around as you hover on things"). CYimon: one dot of
+   our logo, out of the logo and upright, our violet, two square eyes in the paper's colour. The script (pics/dot.js) makes him, places him and moves him. Without
+   ?dot none of this is loaded. */
+.pics .dot { position: absolute; left: 0; top: 0; z-index: 12; opacity: 0; pointer-events: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pics .dot.out { opacity: 1; pointer-events: auto; }
+.pics .dot-fly, .pics .dot-body { display: block; width: 100%; height: 100%; }
+.pics .dot-body { position: relative; transform-origin: 50% 100%; transition: translate .25s cubic-bezier(.2, .8, .2, 1), rotate .25s ease; }      /* (he stands on his foot: he gives, and leans, about it) */
+.pics .dot-body svg { display: block; width: 100%; height: 100%; overflow: visible; fill: var(--accent); filter: drop-shadow(1px 1.5px 0 rgba(23, 28, 12, .12)); }      /* the prints' hard shadow, small */
+/* the eyes: two upright blocks, whole pixels (the script sizes them), which look towards the pointer a pixel or two at a time and blink */
+.pics .dot-eyes { position: absolute; inset: 0; translate: var(--lx, 0px) var(--ly, 0px); transition: translate .12s steps(2, end); }
+.pics .dot-eyes i { position: absolute; background: var(--page); transition: scale .07s linear; }
+.pics .dot.blink .dot-eyes i, .pics .dot.asleep .dot-eyes i { scale: 1 .14; }
+@media (hover: hover) { .pics .dot.out:hover .dot-body { translate: 0 -3px; } }      /* pointed at, he stands up a little */
+/* what he says: a slip of the prints' paper beside him, with their hairline and hard shadow; it goes where he goes */
+.pics .dot-say { position: absolute; left: calc(100% + 11px); top: 50%; transform: translateY(-50%); z-index: 1; margin: 0; padding: 7px 10px 8px; width: max-content; max-width: 176px;
+                 font: 500 12px/16px var(--face); color: var(--ink); background: #FBFAF6; box-shadow: 0 0 0 1px rgba(23, 28, 12, .10), 2px 3px 0 rgba(23, 28, 12, .07);
+                 opacity: 0; translate: -5px 0; pointer-events: none; text-wrap: balance; cursor: default; transition: opacity .16s ease, translate .3s cubic-bezier(.2, .8, .2, 1); }
+.pics .dot-say.on { opacity: 1; translate: 0 0; }
+.pics .dot-say::before { content: ""; position: absolute; left: -4px; top: calc(50% - 4px); width: 8px; height: 8px; background: inherit; rotate: 45deg; box-shadow: -1px 1px 0 rgba(23, 28, 12, .10); }
+/* where there is no room beside him (a phone, the window's right edge), or he is on something with things beside it (a photograph): over him */
+.pics .dot-say.above { left: var(--al, -10px); top: auto; bottom: calc(100% + 9px); transform: none; translate: 0 5px; }
+.pics .dot-say.above.on { translate: 0 0; }
+.pics .dot-say.above::before { left: var(--tail, 20px); top: auto; bottom: -4px; box-shadow: 1px 1px 0 rgba(23, 28, 12, .10); }
+.pics .dot-say.muse { font-style: italic; color: var(--grey); }      /* said to himself, left alone a long while */
+/* The questions (he is pressed): a slip of the same paper, in the page itself, beside him. One answer open at a time. */
+.cy-faq { position: fixed; z-index: 40; box-sizing: border-box; padding: 6px 0 4px; overflow: auto; font: 500 13px/18px var(--face); color: var(--ink); background: #FBFAF6;
+          box-shadow: 0 0 0 1px rgba(23, 28, 12, .12), 3px 4px 0 rgba(23, 28, 12, .09), 7px 9px 0 rgba(23, 28, 12, .04); opacity: 0; translate: 0 6px; transition: opacity .18s ease, translate .3s cubic-bezier(.2, .8, .2, 1); }
+.cy-faq.on { opacity: 1; translate: 0 0; }
+.cy-faq[hidden] { display: none; }
+.cy-faq-top { display: flex; align-items: center; justify-content: space-between; padding: 4px 6px 6px 16px; color: var(--accent); }
+.cy-faq-top b { font-weight: 500; }
+.cy-faq-x { width: 32px; height: 32px; padding: 0; border: 0; background: none; color: var(--grey); font: 400 20px/1 var(--face); cursor: pointer; }
+.cy-faq-x:hover { color: var(--ink); }
+.cy-faq-q { border-top: 1px solid rgba(23, 28, 12, .08); }
+.cy-faq-q > button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; padding: 8px 16px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.cy-faq-q > button:hover { color: var(--accent); }
+.cy-faq-q > button i { position: relative; flex: none; width: 10px; height: 10px; }      /* a plus, which is a minus while its answer is open */
+.cy-faq-q > button i::before, .cy-faq-q > button i::after { content: ""; position: absolute; left: 0; top: 4.5px; width: 10px; height: 1px; background: currentColor; transition: rotate .25s ease; }
+.cy-faq-q > button i::after { rotate: 90deg; }
+.cy-faq-q > button[aria-expanded="true"] i::after { rotate: 0deg; }
+.cy-faq-q > p { margin: 0; padding: 0 16px 12px; font-weight: 400; color: var(--grey); text-wrap: pretty; }
+.cy-faq-more { margin: 0; padding: 12px 16px 10px; border-top: 1px solid rgba(23, 28, 12, .08); font-size: 12px; line-height: 17px; color: var(--grey); }
+.cy-faq-more a { color: var(--accent); text-decoration: none; white-space: nowrap; }
+.cy-faq-more a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.cy-faq-more .arw { display: inline-block; margin-left: 3px; font: 500 11px/1 var(--face); rotate: -45deg; }
+.cy-faq :focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+@media (prefers-reduced-motion: reduce) { .pics .dot-body, .pics .dot-eyes, .pics .dot-eyes i, .pics .dot-say, .cy-faq, .cy-faq-q > button i::after { transition: none; } }
