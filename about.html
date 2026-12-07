@@ -64,7 +64,9 @@
     .ab-row li { height: auto; } .ab-row img { height: auto; }
     .ab-row li:nth-child(1), .ab-row li:nth-child(4) { width: calc(var(--pw) * .3247); } .ab-row li:nth-child(2), .ab-row li:nth-child(3) { width: calc(var(--pw) * .6753); }      /* an upright and a wide one of the same height: 0.6915 and 1.438 across to one of height, on average */
     .ab-row img { width: 100%; aspect-ratio: var(--shape); object-fit: cover; }
-    .ab-foot { margin-top: 28px; }
+    .ab-foot { margin-top: 12px; }
+    .ab-on, .ab-link { display: inline-flex; padding: 12px 12px 12px 0; }      /* (a thumb's room: 44px tall to press; the user, 2026-12-06: "optimize it for mobi") */
+    .ab-on { margin-top: 12px; }
   }
 </style>
 </head>

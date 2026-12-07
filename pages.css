@@ -165,3 +165,6 @@ button.row[aria-pressed="true"] .dots { color: var(--accent); opacity: 1; }
 .block + .block { margin-top: 44px; }
 .note { color: var(--grey); margin-top: 14px; max-width: 34em; }
 .terms { margin-top: 44px; padding-top: 16px; box-shadow: 0 -1px 0 var(--line); color: var(--grey); max-width: 36em; }
+
+/* (a thumb's room, 2026-12-06: the logo in the bar at a phone's foot was 32px to press; it is 44px to the finger, drawn as it was) */
+@media (max-width: 900px) { .nav .mark { position: relative; } .nav .mark::after { content: ""; position: absolute; inset: -6px; } }

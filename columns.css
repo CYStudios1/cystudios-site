@@ -144,3 +144,11 @@ html, body { height: 100%; overflow: hidden; }
   .sv-deck { grid-template-columns: minmax(0, 1fr); overflow: visible; }
   .sv-where { display: none; }
 }
+
+/* A THUMB'S ROOM (2026-12-06, the user: "optimize it for mobi"). Measured on a phone: nothing ran off the side and no words were under 12px, but "Book a free
+   call" was 17px tall to press and a column's heading 26px. Each is 44px tall to the finger now, the words where they were (the room is added round them and
+   taken back from the gap, so nothing moves). */
+@media (max-width: 900px) {
+  .sv-link { display: inline-block; padding: 14px 12px 14px 0; margin: -14px 0; }
+  .sv-open { padding-block: 9px; margin-block: -9px; }
+}
