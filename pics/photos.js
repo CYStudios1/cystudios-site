@@ -10,16 +10,19 @@
   const list = (kind, items) => items.map((it) => ({ kind, ...it }));
   window.CY_PHOTOS = {
     family: list('family', [
+      // PLACES (2026-12-07, the user): three of the four are Gary's family's, in Wheelersburg, OH (the woman at the counter, the family in the parking lot, the
+      // mother and children at the OPEN sign). Where the fourth (the man in the red apron) was taken has not been said, so it has its date only. The dates are still
+      // guesses: the user chose to keep them until he has the real ones.
       // date: THESE FOUR ARE GUESSES, put in so the strips can be judged (the user, 2026-12-03: "it can be estimates like May 2026 for example"). Nobody has said when
       // the photographs were taken, or who is in which: ask, and put the real month and year here, and a note saying what each one is.
       // place: where it was taken, written at the other end of the strip (2026-12-04, the user: "also include the location maybe?"). THESE ARE GUESSES TOO, and worse
       // ones: nobody has said where any of them was taken. "Columbus, OH" is only a stand-in (the studio has worked for businesses there). Ask, and put the real town here (or take the line's place out).
       // about: what CYimon says of it when it is pointed at (?dot, pics/dot.js; 2026-12-04, the user: "when Im on a pic he shoudl explain what it is I can give u the
       // details later"). THESE FOUR ARE STAND-INS, saying only what can be seen in each: the user will give the real words (who it is, where, what was going on).
-      { key: 'shoulders', src: 'assets/family/shoulders.jpg', w: 564, h: 800, date: 'Jun ’05', place: 'Columbus, OH', about: 'At work, with a little helper on board.' },      // upright
-      { key: 'counter',   src: 'assets/family/counter.jpg',   w: 800, h: 564, date: 'Mar ’06', place: 'Columbus, OH', about: 'Behind the counter, counting up.' },      // wide
-      { key: 'family',    src: 'assets/family/family.jpg',    w: 800, h: 528, date: 'Jul ’09', place: 'Columbus, OH', about: 'The whole family, out front.' },      // wide
-      { key: 'open-sign', src: 'assets/family/open-sign.jpg', w: 542, h: 800, date: 'Jul ’09', place: 'Columbus, OH', about: 'Open for business.' },      // upright (the same day as the one above, by their clothes)
+      { key: 'shoulders', src: 'assets/family/shoulders.jpg', w: 564, h: 800, date: 'Jun ’05', about: 'At work, with a little helper on board.' },      // upright
+      { key: 'counter',   src: 'assets/family/counter.jpg',   w: 800, h: 564, date: 'Mar ’06', place: 'Wheelersburg, OH', about: 'Behind the counter, counting up.' },      // wide
+      { key: 'family',    src: 'assets/family/family.jpg',    w: 800, h: 528, date: 'Jul ’09', place: 'Wheelersburg, OH', about: 'The whole family, out front.' },      // wide
+      { key: 'open-sign', src: 'assets/family/open-sign.jpg', w: 542, h: 800, date: 'Jul ’09', place: 'Wheelersburg, OH', about: 'Open for business.' },      // upright (the same day as the one above, by their clothes)
     ]),
     team: list('team', [
       { key: 'colin', who: 'Colin', src: null, w: 4, h: 5 },

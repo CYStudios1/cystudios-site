@@ -1,0 +1,16 @@
+<!-- the persimmon pin (the kit's #E05A44), drawn for About on 2026-11-27; on the home page's photographs since 2026-12-07 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 48" width="44" height="48">
+      <defs>
+        <radialGradient id="pinRed" cx="38%" cy="32%" r="68%"><stop offset="0" stop-color="#F2B0A4"/><stop offset=".24" stop-color="#E57766"/><stop offset=".5" stop-color="#E05A44"/><stop offset=".8" stop-color="#B23F2C"/><stop offset="1" stop-color="#691D12"/></radialGradient>
+        <linearGradient id="pinSteel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FAFAF7"/><stop offset=".45" stop-color="#B9B9B3"/><stop offset="1" stop-color="#6A6A65"/></linearGradient>
+        <filter id="pinSoft" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="1.7"/></filter>
+      </defs>
+      <ellipse cx="27" cy="38" rx="10" ry="4.2" fill="#0C0D0A" opacity=".3" filter="url(#pinSoft)" transform="rotate(-14 27 38)"/>
+      <line x1="14" y1="40" x2="24.5" y2="38.4" stroke="#0C0D0A" stroke-opacity=".3" stroke-width="1.6" stroke-linecap="round" filter="url(#pinSoft)"/>
+      <line x1="14" y1="40" x2="22.5" y2="24" stroke="url(#pinSteel)" stroke-width="2.2" stroke-linecap="round"/>
+      <circle cx="14" cy="40" r="1.2" fill="#3A3A36" opacity=".55"/>
+      <ellipse cx="22" cy="25.4" rx="4.6" ry="2.4" fill="#691D12" transform="rotate(-28 22 25.4)"/>
+      <circle cx="25" cy="16" r="12.5" fill="url(#pinRed)"/>
+      <ellipse cx="20.4" cy="10.4" rx="4" ry="2.5" fill="#FFF" opacity=".78" transform="rotate(-28 20.4 10.4)"/>
+      <path d="M15.2 23.2 A12.5 12.5 0 0 0 33.4 25.6" fill="none" stroke="#F2B0A4" stroke-opacity=".34" stroke-width="1.2" stroke-linecap="round"/>
+    </svg>

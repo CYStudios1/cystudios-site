@@ -27,11 +27,11 @@
   // what he says to himself, left alone (the first three are the user's own; the others are in their manner, DRAFT)
   const MUSES = ['Ohhh, I want a Burg & Shaw burger.', 'I wonder what’s on sale at PJ Beauty this month.', 'Boyang’s soup sounds good right now…', 'Is it too early for a Cafe Joie coffee?', 'Tofu Story for lunch, maybe.'];
   // the questions, and their answers: from services.html and contact.html as they stood on 2026-12-04 (DRAFT wording: the figures and facts are those pages' own)
-  const FAQ = [
-    ['What do you do?', 'Websites and social media for restaurants and local businesses. We build your site, film your content, and look after both.'],
-    ['How much is a website?', 'The build is paid once: Launch $1,500, Growth $2,200 with online ordering, Signature $3,000 fully bilingual. Then Care is $99 a month: hosting, your domain, security and 3 edits.'],
-    ['How long does it take?', 'A Launch site is delivered in 2 weeks. Need it sooner? Rush delivery is +25%.'],
-    ['Do you do social media too?', 'Yes. We film at your place and make the videos and graphics, with captions in English and Korean. Lite is $850 a month, Pro is $1,500. Not sure yet? A Content Day is one shoot and 6 videos for $600.'],
+  const FAQ = [      // (no prices, 2026-12-07: "Take out all prices and all $ for pricing on services". Every answer is a DRAFT, as all his words are)
+    ['What do you do?', 'Websites, social media and influencers for restaurants and local businesses. We build your site, film your content, bring in local creators, and look after it all.'],
+    ['How much does it cost?', 'It depends on what you need. Book a free 30-minute call: we look at your business first, then put together what fits.'],
+    ['How long does a site take?', 'Usually about two weeks. Need it sooner? Ask us on your call.'],
+    ['Do you do social media too?', 'Yes. We film at your place and make the videos and graphics, with captions in English and Korean. We can bring in local creators too.'],
     ['Where are you based?', 'Los Angeles, New York and Chicago. We speak English and Korean.'],
   ];
   const SAYS = { 'work.html': 'Our clients’ sites.', 'services.html': 'What we can do for you.', 'about.html': 'How we got started.', 'contact.html': 'Say hello.',
@@ -64,7 +64,7 @@
       idle = setTimeout(() => { if (want !== s || asking) return; want = null; stay(null); quiet(0); go(home); }, 4500); });
     musing(); questions();
   }).catch(() => {});
-  const missing = (yes) => { logo.style.webkitMask = logo.style.mask = yes ? without : ''; };      // the logo without the dot that is out
+  const missing = () => { logo.style.webkitMask = logo.style.mask = ''; };      // FILLED (2026-12-07, feedback the user passed on: "Have our logo filled"): the logo is whole while he is out, as it is when he is in. (It was drawn without the dot he came out of: `without`)
   const put = (p) => { el.style.left = `${Math.round(p.x)}px`; el.style.top = `${Math.round(p.y)}px`; };
   const R = (q) => (typeof q === 'string' ? document.querySelector(q) : q).getBoundingClientRect();
   function rest() { if (introEnd) introEnd(); hopN++; hops.forEach((a) => a.cancel()); hops = []; moving = false; clearTimeout(dwell); clearTimeout(idle); want = null; stay(null); put(home); el.dataset.floor = home.floor; body.style.rotate = ''; quiet(0); if (asking) shut(); }      // beside Book, at once

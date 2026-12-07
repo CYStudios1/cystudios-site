@@ -353,6 +353,7 @@
   a.cue:hover { color: var(--ink); } a.cue:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
   .cue .say-cue { font-style: italic; }      /* italic (2026-11-25, the user's request): a signpost, said in passing, not a link */
   .cue .arrow { display: block; animation: nudge-up 1.6s cubic-bezier(.37, 0, .63, 1) infinite; }
+  .cue .arrow.both { animation: none; } .cue .arrow.both svg { display: block; }      /* BOTH WAYS (2026-12-07, feedback the user passed on: "Take out the scroll wheel, add a double sided arrow to the 'Clients' Stories'"): the clients are above our name and below it, so the arrow points both ways, and it is still; it nudged upward, as a hint to scroll, before */
   .cue.right .arrow { animation-name: nudge-right; }
   @keyframes nudge-up { 50% { translate: 0 -3px; } }
   @keyframes nudge-right { 50% { translate: 3px 0; } }
@@ -481,7 +482,7 @@
   <!-- the hint "Scroll up or down, or pick a name" was here: taken out 2026-11-24 at the user's request (before-no-hint.html) -->
   <span class="measure" id="measure" aria-hidden="true"></span>
   <div class="cues" id="cues">
-    <p class="cue up" aria-hidden="true"><span class="arrow arw up">→</span><span class="say-cue">Clients’ Stories</span></p>
+    <p class="cue up" aria-hidden="true"><span class="arrow both"><svg viewBox="0 0 10 16" width="9" height="14"><path d="M5 1.5v13M1.6 4.8 5 1.4l3.4 3.4M1.6 11.2 5 14.6l3.4-3.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="say-cue">Clients’ Stories</span></p>
     <p class="sub" id="sub"></p>      <!-- PROTOTYPE (?focus): what we do, under our sentence (the script fills and places it: placeSub) -->
     <!-- "Our Story →" at the right, a link to About, was here: taken out 2026-11-29 at the user's request (before-no-our-story.html). About is still in the nav. -->
   </div>
@@ -616,7 +617,7 @@ const BIG = clamp(+q.get('big') || (FOCUS2 ? 7.6 : FOCUS ? 3.2 : 2.4), 1, FOCUS2
 // (?focus) weW: "We are" alone. bigSlide: how far the sentence moves sideways as it grows (an upright window: so that the whole of it is in the middle). drawn: how
 // many times larger than the wheel's names our name and "We are" are drawn (see SHARP, in the styles). axisOn: a wide window, where everything starts at our name's
 // first letter (axisX), in a column as wide as our name and its full stop (colW).
-let big = 1, bigPush = 0, usW = 0, gapW = 0, longW = 0, weW = 0, bigSlide = 0, drawn = 1, axisOn = false, axisX = 0, colW = 0, fuller = false, posterOn = false, nameX = 0, openU = null, openWant = false, paperNow = 1;
+let big = 1, bigPush = 0, usW = 0, gapW = 0, longW = 0, weW = 0, bigSlide = 0, drawn = 1, axisOn = false, axisX = 0, colW = 0, fuller = false, posterOn = false, nameX = 0, namesBelow = false, openU = null, openWant = false, paperNow = 1;
 // The wheel shows nine names at once: the one on the line and four each side. STEP is the angle between neighbours; the drum's size follows from how far apart they sit at the front.
 const SHOW = 9, STEP = 16 * Math.PI / 180, GLIDE = 11.5;
 let half = 4;
@@ -740,6 +741,7 @@ function fitHalf() {
   const clear = footTop - 24 - innerHeight / 2;      // (?focus: the button stands under what we do, not under the names, so on a client's line the names need only keep clear of the foot)
   while (h > 1 && (reach(h) > room || below(h) > (subOn && !isTall() ? clear : under))) h--;      // (an upright window keeps the count it had: its photographs stand above the names, in the room fewer names leave)
   half = h; hero.style.setProperty('--reach', `${reach(h)}px`);
+  if (posterOn && isTall()) placeSub();      // (THE WHEEL, BOTH WAYS: upright, what we do goes under the names, so it is placed again now their count is known)
 }
 // The wheel goes all the way round again (2026-11-27, the user: "go back to the full scroll wheel and remove the horizontal scroll in the landing page"): scrolling up
 // brings Tofu Story onto the line, scrolling down brings Beauty One, and after the last name the first comes round again. Nothing goes sideways any more: what we do
@@ -790,16 +792,23 @@ if (subEl && FOCUS2) { const cut = US.sub.lastIndexOf('. ', US.sub.length - 3), 
   parts.forEach((t, i) => { const s = document.createElement('span'); s.className = i && i === parts.length - 1 ? 's2' : 's1'; s.textContent = t; subEl.append(s, ' '); }); }
 let subOn = false, subBox = null, subShown = -1;
 function placeSub() {
-  subOn = false; subBox = null; document.documentElement.classList.remove('axis'); if (!FOCUS || !subEl) return;
+  subOn = false; subBox = null; namesBelow = false; document.documentElement.classList.remove('axis'); if (!FOCUS || !subEl) return;
   const W = innerWidth, H = innerHeight, fs = parseFloat(getComputedStyle(line).fontSize), edge = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--edge')) || 16;
   if (posterOn) {      // POSTER (layout): on the left edge, under the sentence; its size 15% of the sentence's (26px under 176px), two lines, no wider than 46% of the sentence
     const head = fs * big, up = isTall(), sfs = up ? clamp(Math.round(head * 0.4), 16, 24) : clamp(Math.round(head * 0.15), 18, 30);      // (upright: the sentence is smaller there, so what we do is a larger part of it: 17px under 42px on a phone)
     document.documentElement.classList.add('axis');
-    subEl.style.display = ''; subEl.style.fontSize = `${sfs}px`; subEl.style.lineHeight = `${2 * Math.round(sfs * 0.7)}px`; subEl.style.width = `${Math.round(Math.min(27.5 * sfs, colW * (up ? 1 : 0.52)))}px`;
+    subEl.style.display = ''; subEl.style.fontSize = `${sfs}px`; subEl.style.lineHeight = `${2 * Math.round(sfs * 0.7)}px`;     // THE WHEEL, BOTH WAYS (2026-12-07, feedback the user passed on: "add the businesses name on the top and bottom of the big CYStudios on the landing page to
+    // show it being a wheel better"). The clients' names under our sentence used to give way to what we do; now they stay, so it reads as a wheel, names going
+    // round above and below. On a wide window what we do is kept to the left of them (it ends 40px or more before our name's C, where they stand); upright (a
+    // phone, a tablet), it goes under them, where there is room for that and the button, and where there is not they give way as before.
+    namesBelow = !up;
+    subEl.style.width = `${Math.round(Math.min(27.5 * sfs, colW * (up ? 1 : 0.52), up ? 1e9 : nameX - axisX - Math.max(40, head * 0.24)))}px`;
     const words = document.createRange(); words.selectNodeContents(subEl); const r = words.getBoundingClientRect(), h = subEl.offsetHeight;
     const foot = H / 2 + 0.3635 * head, least = footLine - 16 - BOOK_H - 12 - h;      // (least: the lowest it may begin and leave the button its room)
     const lhp = 2 * Math.round(sfs * 0.7), level = foot + Math.max(20, Math.round(head * 0.2)) - (lhp - 0.727 * sfs) / 2;      // (level: its first line's capitals begin where the two prints under the sentence begin, pics/scrapbook.js: v. One line across the page)
-    const top = Math.round(Math.min(level, Math.max(foot + head * 0.14, least))), room = footLine - 16 - BOOK_H - (top + h);      // (a short window: closer under the letters before it gives way)
+    let top = Math.round(Math.min(level, Math.max(foot + head * 0.14, least)));      // (a short window: closer under the letters before it gives way)
+    if (up) { const under = Math.round(H / 2 + below(half) + bigPush + Math.max(14, sfs)); if (under <= least) { top = Math.max(top, under); namesBelow = true; } }      // (upright: under the names, if that leaves the button its room)
+    const room = footLine - 16 - BOOK_H - (top + h);
     if (room < 12) { subEl.style.display = 'none'; return; }      // (a very short window: the button alone, on the same edge)
     subEl.style.top = `${top}px`; subOn = true;
     subBox = { x: axisX, y: top, w: r.width, h, bookTop: 2 * Math.round((top + h + Math.min(Math.max(28, sfs * 1.25), room)) / 2) };
@@ -1156,7 +1165,7 @@ function frame(now) {
     p.el.style.transform = `translate(${(-shiftK).toFixed(2)}px, ${(Math.sin(turn) * R + py).toFixed(2)}px) scale(${small * k * dk}, ${small * Math.cos(turn) * k * dk})`;
     if (far < 0.02) { lineEl = p.el; lineK = k; }      // the name on the line, and the size it is shown at (see sharp)
     const faint = far < 0.5 ? 1 - far * 1.2 : 0.3 + 0.1 * Math.cos(turn);      // the front name is full strength; the rest sit at about a third, as on the reference
-    const room = subOn && p.i > usAt ? 1 - nearU : 1;      // (?focus) the names under our own line give way to what we do while the wheel rests there, and are back as it turns
+    const room = subOn && p.i > usAt && !namesBelow ? 1 - nearU : 1;      // (?focus) the names under our own line give way to what we do while the wheel rests there, and are back as it turns
     p.el.style.opacity = (faint + Math.max(0, 0.95 - faint) * p.h) * edge * room;
     p.el.style.pointerEvents = edge < 0.3 || room < 0.5 ? 'none' : '';
   });

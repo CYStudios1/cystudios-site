@@ -44,7 +44,7 @@ html.focus .pics .sb-tape::before { background: rgba(196, 184, 156, .5); }
    under one end of the foot). It is part of the print's own paper, as the foot of an instant photograph is. What is written on it is in the page's own face, as the
    sentence is, in our violet, the logo's colour (the user, of two marker hands: "I dont like the font"; then "Can you mock one w the same text as the CY Studios").
    The script sets its height, its writing's size and which end. ?hand=marker: the marker hand again (Covered By Your Grace). &ink=dark: our ink. */
-.pics .sb-cap { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; white-space: nowrap; color: var(--accent);
+.pics .sb-cap { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; white-space: nowrap; color: var(--ink);      /* (black, 2026-12-07, feedback the user passed on: "with the words (date and location), maybe make the words black"; our violet before) */
                 font-family: var(--face); font-weight: 500; line-height: 1; letter-spacing: 0; }
 .pics .sb-cap b { display: block; font-weight: 500; }
 /* With where it was taken as well (2026-12-04, the user: "also include the location maybe?"): the date, a point, the place. Where the print is too narrow for both on
@@ -58,3 +58,6 @@ html.focus .pics .sb-tape::before { background: rgba(196, 184, 156, .5); }
 /* The photographs in their own colour (2026-12-03: with the TV look's wash on them, on a pale page, nothing on our line had any weight but the button). On About they
    keep the wash: there they are "then". (pics/base.css gives every trial's family photographs the wash; this comes after it.) */
 html[data-pics="scrapbook"] .pics.pics .sb-paper .pic.family img { filter: none; }
+
+/* PINNED (2026-12-07; pics/scrapbook.js): the persimmon pin, over the paper, turning with its print */
+.pics .sb-pin { position: absolute; display: block; z-index: 2; pointer-events: none; -webkit-user-drag: none; }

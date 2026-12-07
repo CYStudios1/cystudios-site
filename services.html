@@ -14,6 +14,16 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="pages.css">
 <link rel="stylesheet" href="columns.css">      <!-- the sideways page and its columns, shared with Contact -->
+<style>
+  .sv-deck.one { grid-template-columns: minmax(0, 360px); }      /* (one card to a column now, as on Contact: as wide as it can be, so it is not a third of the room, cut off at the foot) */
+  /* (a plate of words for a column's picture, as on Contact: Influencers has no picture of its own yet) */
+  .sv-media.plate { position: relative; display: grid; place-items: center; padding: 16px; background: var(--plate) radial-gradient(circle, color-mix(in srgb, var(--accent) 24%, transparent) 0 1px, transparent 1.4px) 0 0 / 6px 6px; box-shadow: 0 0 0 1px rgba(23, 28, 12, .06); }
+  .sv-media.plate > * { max-width: 100%; overflow: visible; text-align: center; background: var(--plate); box-shadow: 0 0 0 8px var(--plate); }      /* wraps inside the plate, centred */
+  .plate .big { margin: 0; font: 500 32px/36px var(--face); letter-spacing: -.02em; color: var(--ink); }
+  .plate .pl-line { margin: 0; font: 500 14px/20px var(--face); color: var(--grey); }
+  .plate .pl-line u { text-decoration: none; display: inline-block; width: 32px; border-bottom: 1px solid var(--line); vertical-align: baseline; }
+  .plate .pl-line b { font-weight: 500; color: var(--accent); }
+</style>
 </head>
 <body class="sv">
 
@@ -29,18 +39,22 @@
       <p class="sv-blurb">We are a digital studio that helps small businesses share their stories online.</p>
       <div class="sv-lede">
         <h1>Services<b>.</b></h1>
-        <p>Websites and social media for restaurants and local businesses, <strong>made with <b>intention.</b></strong></p>
+        <p>Websites, social media and influencers for restaurants and local businesses, <strong>made with <b>intention.</b></strong></p>
       </div>
       <p class="sv-foot"><a class="sv-link" href="https://calendly.com/design-cy-studios/30min?utm_source=website&amp;utm_medium=services" target="_blank" rel="noopener">Book a free call<span class="arw ne">→</span></a></p>
       <span class="sv-arrow arw" aria-hidden="true">→</span>
     </section>
 
-    <!-- 1. Websites (cy-studios.com/services, "Website") -->
-    <article class="sv-col" id="websites" data-more="576">
+    <!-- NO PRICES (2026-12-07, feedback the user passed on: "Take out all prices and all $ for pricing on services. We should have (remove the package deals)
+         Websites, Social media, Influencers"). The price tiers (Launch, Growth, Signature; Lite, Pro, Content Day), the add-on prices and the site-and-feed
+         bundle are gone; each column opens to one card of what is in it, and the way to book, as Contact's do. Influencers is new: ITS WORDS ARE A DRAFT. -->
+
+    <!-- 1. Websites -->
+    <article class="sv-col" id="websites" data-more="352">
       <p class="sv-num" aria-hidden="true">1</p>
-      <p class="sv-desc">A custom site, made mobile-first, with your Google Business and Yelp set up. Every site comes with Care, $99 a month: hosting, your domain, security and 3 edits a month. Care+, $179, adds your business profiles. Pay yearly, get 2 months free.</p>
+      <p class="sv-desc">A custom site, made mobile-first, with your Google Business and Yelp set up. Every site comes with Care: hosting, your domain, security and edits every month.</p>
       <div class="sv-head">
-        <p class="sv-when">From $1,500, then $99 a month</p>
+        <p class="sv-when">Built once, looked after every month</p>
         <h2 class="sv-title"><button class="sv-open" type="button" aria-expanded="false" aria-controls="websites-plans">Websites</button></h2>
         <p class="sv-kind">Build · Care</p>
       </div>
@@ -49,27 +63,20 @@
         <p class="sv-text">A custom site, made mobile-first, with your Google Business and Yelp set up. We build it once, then look after it every month.</p>
       </div>
       <div class="sv-plans" id="websites-plans">
-        <div class="sv-deck">
-          <div class="sv-card"><h3>Launch</h3><p class="bill">The build, paid once</p><p class="price">$1,500</p><p class="for">Up to 5 pages</p><hr>
-            <ul><li>Up to 5 pages, custom</li><li>Mobile-first</li><li>Google Business and Yelp setup</li><li>2 revision rounds</li><li>2-week delivery</li></ul>
-            <a class="go" href="https://calendly.com/design-cy-studios/30min?utm_source=website&amp;utm_medium=services-launch" target="_blank" rel="noopener">Book a free call <span class="arw ne">→</span></a></div>
-          <div class="sv-card pick"><h3>Growth</h3><span class="tag">Popular</span><p class="bill">The build, paid once</p><p class="price">$2,200</p><p class="for">With online ordering</p><hr>
-            <ul><li>Everything in Launch</li><li>Up to 8 pages</li><li>Online ordering (Toast, Square, ChowNow)</li><li>Professional email setup</li><li>3 revision rounds</li></ul>
-            <a class="go" href="https://calendly.com/design-cy-studios/30min?utm_source=website&amp;utm_medium=services-growth" target="_blank" rel="noopener">Book a free call <span class="arw ne">→</span></a></div>
-          <div class="sv-card"><h3>Signature</h3><p class="bill">The build, paid once</p><p class="price">$3,000</p><p class="for">Fully bilingual</p><hr>
-            <ul><li>Everything in Growth</li><li>Bilingual copywriting, English and Korean</li><li>Ordering and delivery-app sync</li><li>Naver listing setup</li><li>30 days of support after launch</li></ul>
-            <a class="go" href="https://calendly.com/design-cy-studios/30min?utm_source=website&amp;utm_medium=services-signature" target="_blank" rel="noopener">Book a free call <span class="arw ne">→</span></a></div>
+        <div class="sv-deck one">
+          <div class="sv-card pick"><h3>Your website</h3><p class="bill">Built for you, then looked after</p><hr>
+            <ul><li>A custom design, mobile-first</li><li>Google Business and Yelp set up</li><li>Online ordering, if you take orders</li><li>In English and Korean, if you need both</li><li>Care every month: hosting, your domain, security and edits</li></ul>
+            <a class="go" href="https://calendly.com/design-cy-studios/30min?utm_source=website&amp;utm_medium=services-websites" target="_blank" rel="noopener">Book a free call <span class="arw ne">→</span></a></div>
         </div>
-        <p class="sv-extra">Need more? Extra page $150 · Naver listing $200 · Google Workspace $75 · Rush delivery +25%. The build is paid once: half at the start, the rest at launch.</p>
       </div>
     </article>
 
-    <!-- 2. Social media (cy-studios.com/services, "Social") -->
-    <article class="sv-col" id="social" data-more="576">
+    <!-- 2. Social media -->
+    <article class="sv-col" id="social" data-more="352">
       <p class="sv-num" aria-hidden="true">2</p>
-      <p class="sv-desc">We film at your place, make the videos and graphics, write the captions in English and Korean, and answer your comments and DMs. Setup, $500 once: a brand template kit, your profiles, a voice guide, a shot list and your first content calendar.</p>
+      <p class="sv-desc">We film at your place, make the videos and graphics, write the captions in English and Korean, and answer your comments and DMs. We start with a brand kit, your profiles, a voice guide and your first content calendar.</p>
       <div class="sv-head">
-        <p class="sv-when">From $850 a month, 3 months at least</p>
+        <p class="sv-when">Filmed at your place, every month</p>
         <h2 class="sv-title"><button class="sv-open" type="button" aria-expanded="false" aria-controls="social-plans">Social media</button></h2>
         <p class="sv-kind">Filming · Videos · Graphics</p>
       </div>
@@ -78,47 +85,33 @@
         <p class="sv-text">We film at your place, make the videos and graphics, write the captions in English and Korean, and answer your comments and DMs.</p>
       </div>
       <div class="sv-plans" id="social-plans">
-        <div class="sv-deck">
-          <div class="sv-card"><h3>Lite</h3><p class="bill">Every month</p><p class="price">$850<small>/ month</small></p><p class="for">1 shoot and 8 videos a month</p><hr>
-            <ul><li>1 on-site shoot a month</li><li>8 videos for TikTok and Reels</li><li>4 graphics</li><li>Captions in English and Korean</li><li>Comments and DMs answered 3 times a week</li></ul>
-            <a class="go" href="https://calendly.com/design-cy-studios/30min?utm_source=website&amp;utm_medium=services-lite" target="_blank" rel="noopener">Book a free call <span class="arw ne">→</span></a></div>
-          <div class="sv-card"><h3>Pro</h3><p class="bill">Every month</p><p class="price">$1,500<small>/ month</small></p><p class="for">2 shoots and 16 videos a month</p><hr>
-            <ul><li>2 on-site shoots a month</li><li>16 videos for TikTok and Reels</li><li>8 graphics</li><li>Comments and DMs answered every weekday</li><li>A strategy call every month</li></ul>
-            <a class="go" href="https://calendly.com/design-cy-studios/30min?utm_source=website&amp;utm_medium=services-pro" target="_blank" rel="noopener">Book a free call <span class="arw ne">→</span></a></div>
-          <div class="sv-card"><h3>Content Day</h3><p class="bill">Not sure yet? Once</p><p class="price">$600</p><p class="for">One shoot, to try us</p><hr>
-            <ul><li>One shoot</li><li>6 videos</li><li>$300 of it goes toward Setup if you stay on</li><li>Ask us about it on your call</li></ul>
-            <a class="go" href="https://calendly.com/design-cy-studios/30min?utm_source=website&amp;utm_medium=services-content-day" target="_blank" rel="noopener">Book a free call <span class="arw ne">→</span></a></div>
+        <div class="sv-deck one">
+          <div class="sv-card pick"><h3>Your feed</h3><p class="bill">Made and posted for you</p><hr>
+            <ul><li>Shoots at your place</li><li>Videos for TikTok and Reels</li><li>Graphics for your posts</li><li>Captions in English and Korean</li><li>Your comments and DMs answered</li></ul>
+            <a class="go" href="https://calendly.com/design-cy-studios/30min?utm_source=website&amp;utm_medium=services-social" target="_blank" rel="noopener">Book a free call <span class="arw ne">→</span></a></div>
         </div>
-        <p class="sv-extra">Need more? Extra video $125 · Extra carousel $75 · Motion graphic $150 · Extra shoot $300. Three months at least, then month to month. One revision on each piece, and 48 hours to approve it.</p>
       </div>
     </article>
 
-    <!-- 3. Both (cy-studios.com/services, "Site + Feed") -->
-    <article class="sv-col" id="both" data-more="576">
+    <!-- 3. Influencers (new, 2026-12-07: the words are a draft) -->
+    <article class="sv-col" id="influencers" data-more="352">
       <p class="sv-num" aria-hidden="true">3</p>
-      <p class="sv-desc">Your site and your feed from one team, in one voice, so they stay in step. Together you save $599: the social Setup is waived, and your first month of Care is free.</p>
+      <p class="sv-desc">We find local creators who fit your place, set up their visit, and share what they make on your own page too, so more of the right people hear about you.</p>
       <div class="sv-head">
-        <p class="sv-when">Save $599: from $1,500, then $949 a month</p>
-        <h2 class="sv-title"><button class="sv-open" type="button" aria-expanded="false" aria-controls="both-plans">The site and the feed</button></h2>
-        <p class="sv-kind">Web · Social</p>
+        <p class="sv-when">Local creators who fit your place</p>
+        <h2 class="sv-title"><button class="sv-open" type="button" aria-expanded="false" aria-controls="influencers-plans">Influencers</button></h2>
+        <p class="sv-kind">Creators · Visits · Posts</p>
       </div>
       <div class="sv-rest">
-        <div class="sv-media" data-one-site data-reels="1"></div>
-        <p class="sv-text">Your site and your feed from one team, in one voice, so they stay in step.</p>
+        <div class="sv-media plate" aria-hidden="true"><p class="pl-line">Your place, on <u></u>’s feed<b>.</b></p></div>
+        <p class="sv-text">We match you with local creators, set up the visit, and share what they make.</p>
       </div>
-      <div class="sv-plans" id="both-plans">
-        <div class="sv-deck">
-          <div class="sv-card"><h3>The site</h3><p class="bill">Pick any build</p><p class="price"><small class="pre">from</small>$1,500</p><p class="for">Care included</p><hr>
-            <ul><li>Launch $1,500, up to 5 pages</li><li>Growth $2,200, with online ordering</li><li>Signature $3,000, fully bilingual</li><li>Care at $99 a month included</li></ul>
-            <a class="go" href="https://calendly.com/design-cy-studios/30min?utm_source=website&amp;utm_medium=services-both-site" target="_blank" rel="noopener">Book a free call <span class="arw ne">→</span></a></div>
-          <div class="sv-card"><h3>The feed</h3><p class="bill">Pick any plan</p><p class="price"><small class="pre">from</small>$850<small>/ month</small></p><p class="for">Posting and engagement handled</p><hr>
-            <ul><li>Lite $850 a month, 1 shoot and 8 videos</li><li>Pro $1,500 a month, 2 shoots and 16 videos</li><li>Captions in English and Korean</li><li>Posting and engagement handled</li></ul>
-            <a class="go" href="https://calendly.com/design-cy-studios/30min?utm_source=website&amp;utm_medium=services-both-feed" target="_blank" rel="noopener">Book a free call <span class="arw ne">→</span></a></div>
-          <div class="sv-card pick"><h3>Together</h3><p class="bill">The site and the feed</p><p class="price"><small class="pre">save</small>$599</p><p class="for">From $1,500, then $949 a month</p><hr>
-            <ul><li>Social Setup waived, −$500</li><li>Your first month of Care free, −$99</li><li>One team and one voice, so the site and the feed stay in step</li></ul>
-            <a class="go" href="https://calendly.com/design-cy-studios/30min?utm_source=website&amp;utm_medium=services-both" target="_blank" rel="noopener">Book a free call <span class="arw ne">→</span></a></div>
+      <div class="sv-plans" id="influencers-plans">
+        <div class="sv-deck one">
+          <div class="sv-card pick"><h3>Creators</h3><p class="bill">Seen by the right people</p><hr>
+            <ul><li>Local creators who fit your place</li><li>We set up the visit for you</li><li>What they post, shared on your page too</li><li>A look at how each post did</li></ul>
+            <a class="go" href="https://calendly.com/design-cy-studios/30min?utm_source=website&amp;utm_medium=services-influencers" target="_blank" rel="noopener">Book a free call <span class="arw ne">→</span></a></div>
         </div>
-        <p class="sv-extra">Need more? Extra page $150 · Extra video $125 · Extra carousel $75 · Rush delivery +25%. Half the build and the first social month are paid at the start.</p>
       </div>
     </article>
 
@@ -128,7 +121,7 @@
         <p class="sv-when">Not sure where to start?</p>
         <h2 class="sv-title" id="t-call">Start with a free call</h2>
         <p class="sv-kind">Thirty minutes</p>
-        <p class="sv-text">Also available: a Content Day, one shoot and 6 videos for $600. Ask us about it on your call.</p>
+        <p class="sv-text">We look at your site and socials before we meet, so the time goes to your business.</p>
         <a class="btn" href="https://calendly.com/design-cy-studios/30min?utm_source=website&amp;utm_medium=services-end" target="_blank" rel="noopener">Book a free call <span class="arw ne">→</span></a>
       </div>
     </section>
