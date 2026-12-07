@@ -37,6 +37,9 @@ html[data-pics="scrapbook"] .pics { z-index: 1; }
 .pics .sb-tape { position: absolute; left: calc(50% - var(--tw, 34px)); top: calc(var(--th, 20px) * -.48); width: calc(var(--tw, 34px) * 2); height: var(--th, 20px); }
 .pics .sb-tape::before { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--accent) 30%, rgba(255, 255, 255, .25));
                          clip-path: polygon(0 0, 3% 12.5%, 0 25%, 3% 37.5%, 0 50%, 3% 62.5%, 0 75%, 3% 87.5%, 0 100%, 100% 100%, 97% 87.5%, 100% 75%, 97% 62.5%, 100% 50%, 97% 37.5%, 100% 25%, 97% 12.5%, 100% 0); }
+/* PROTOTYPE (?focus, 2026-12-05; index.html: FOCUS): the tape is paper tape, not our violet, so the violet on the page is only what matters most: the sentence's full
+   stop, the button and CYimon (and, small, the writing on each print, which the user asked to be the logo's colour). */
+html.focus .pics .sb-tape::before { background: rgba(196, 184, 156, .5); }
 /* The strip along a print's foot, the whole width of the photograph (2026-12-03, the user: "The tab should span like the whole pic"; before, a small slip tucked
    under one end of the foot). It is part of the print's own paper, as the foot of an instant photograph is. What is written on it is in the page's own face, as the
    sentence is, in our violet, the logo's colour (the user, of two marker hands: "I dont like the font"; then "Can you mock one w the same text as the CY Studios").

@@ -67,13 +67,14 @@
   const missing = (yes) => { logo.style.webkitMask = logo.style.mask = yes ? without : ''; };      // the logo without the dot that is out
   const put = (p) => { el.style.left = `${Math.round(p.x)}px`; el.style.top = `${Math.round(p.y)}px`; };
   const R = (q) => (typeof q === 'string' ? document.querySelector(q) : q).getBoundingClientRect();
-  function rest() { hopN++; hops.forEach((a) => a.cancel()); hops = []; moving = false; clearTimeout(dwell); clearTimeout(idle); want = null; stay(null); put(home); el.dataset.floor = home.floor; body.style.rotate = ''; quiet(0); if (asking) shut(); }      // beside Book, at once
+  function rest() { if (introEnd) introEnd(); hopN++; hops.forEach((a) => a.cancel()); hops = []; moving = false; clearTimeout(dwell); clearTimeout(idle); want = null; stay(null); put(home); el.dataset.floor = home.floor; body.style.rotate = ''; quiet(0); if (asking) shut(); }      // beside Book, at once
   // his size, and where he stands when nothing is pointed at: beside Book a free call, on the button's own foot
   function stand(z) {
     if (!el || !z.book) return; zone = z;
     const closed = parseFloat(book.style.getPropertyValue('--rest-w')) || z.book.w, open = parseFloat(book.style.getPropertyValue('--open-w')) || closed, small = z.W < 600;
-    W = small ? 22 : 26; Hh = Math.round(W * box.w / box.h); push = Math.round((open - closed) / 2);
-    home = { x: Math.round(z.W / 2 + closed / 2 + (small ? 7 : 9)), y: z.book.y + z.book.h - Hh, floor: Math.round(z.W / 2 + closed / 2 + 4) };      // floor: his words, when they are over him, keep right of the button (it lies over this layer, and would cover them)
+    const end = z.bookAt ? z.bookAt.x + z.bookAt.w : z.W / 2 + closed / 2;      // the button's right end as it stands (it is not always in the middle of the window: index.html, ?focus)
+    W = small ? 22 : 26; Hh = Math.round(W * box.w / box.h); push = z.bookGrows === 'right' ? Math.round(open - closed) : Math.round((open - closed) / 2);
+    home = { x: Math.round(end + (small ? 7 : 9)), y: z.book.y + z.book.h - Hh, floor: Math.round(end + 4) };      // floor: his words, when they are over him, keep right of the button (it lies over this layer, and would cover them)
     el.style.width = `${W}px`; el.style.height = `${Hh}px`;
     const ew = Math.max(2, Math.round(W / 9)), eh = Math.round(Hh / 5), gap = Math.round(W * 0.23), ey = Math.round(Hh * 0.27);      // the eyes: whole pixels, either side of his middle, in his round end
     [...el.querySelectorAll('.dot-eyes i')].forEach((eye, i) => { eye.style.width = `${ew}px`; eye.style.height = `${eh}px`; eye.style.left = `${Math.round(W / 2) + (i ? gap / 2 : -gap / 2 - ew)}px`; eye.style.top = `${ey}px`; });
@@ -81,22 +82,139 @@
   }
   function arrive() {
     if (H.reduced) { out = true; el.classList.add('out'); missing(true); el.dataset.side = zone && home.x + W + 192 > zone.W - zone.edge ? 'above' : 'right'; speak(HI, 3200); return; }
+    if (H.predot) { if (zone && zone.poster && intro()) return; H.dotI(); }      // (index.html: DOTTING THE I) first he is the dot of our i, and our full stop
+    if (H.tour && H.step() < 4) { tour(); return; }      // (?focus=3) he shows the visitor round
     setTimeout(() => { if (el.isConnected) leave(); }, 2300);      // after the prints are down
+  }
+  // PROTOTYPE (?focus=3, 2026-12-05; index.html: TOUR). The user was told "I rlly like the lil guy ... him explaining everything could def add a lot to our users",
+  // and that the rest of the page has no "direction to guide the users' eyes". So he is the direction: on arrival only our sentence is there, and he shows the
+  // visitor round, three stops, and each thing arrives as he gets to it (H.stepTo: index.html holds what we do, the button, the signpost and Trusted By back until
+  // their step, and pics/scrapbook.js the prints).
+  //   1  out of the logo, to stand after our sentence's full stop: who we are. What we do comes in under the sentence, then the button.
+  //   2  the prints are laid, and he hops onto the lead: where we come from.
+  //   3  back beside the button, which opens to all of its words for a moment: what to do next. The signpost and Trusted By come in behind him.
+  // About ten seconds. Pointing at things does not send him elsewhere while he is at it; any scroll, press or key ends it (index.html goes to step 4): everything
+  // is there at once and he is beside the button. TOUR_SAYS: DRAFT words, as all of his are.
+  const TOUR_SAYS = ['Hi, I’m CYimon. This is us.', 'It started in our parents’ shops.', 'Your turn? Book a free call.'];
+  let touring = false, tourT = [];
+  // DOTTING THE I (2026-12-05; index.html: DOTTING THE I, where the user's words are: "yk the pixar guy dotting the i ... do that w CYimon", and of the first
+  // try, in which he flew out of the logo, sat where the dot belongs and then became the full stop: "it doesnt look like the pixar one"). So now it goes as
+  // that one goes, with our own letters and our own man: he hops in from the right, along the tops of the last letters (s, then o); jumps onto the dot of the
+  // i; and jumps on it three times, the dot flatter each time, until there is none and he is standing in its place. There he looks out at the visitor and
+  // blinks. Then he is off (round the page with the visitor, or to the button to say hello) and the dot springs back up behind him.
+  // The dot he flattens is a stand-in: the letters cannot be squashed, so as he jumps for it the i is set as the face's dotless i (the same width) with a round
+  // mark of the letters' colour exactly over where its dot was (measured with a pen in the same face: within a pixel of the page's own, checked against its
+  // pixels). When he has gone the mark springs back and the real i is put back under it. A little over three seconds; any scroll, press or key ends it there
+  // and then, with the real dot in its place. Returns false, having done nothing, where the letters are not several times his height.
+  let introOn = false, introT = [], introEnd = null, cutAt = -1e9;      // cutAt: when the visitor ended it with a press
+  function intro() {
+    const n = document.querySelector('.name.us'), t = n && n.firstChild, i = t && t.nodeType === 3 ? t.data.lastIndexOf('i') : -1; if (i < 0 || !zone) return false;
+    const cs = getComputedStyle(n), fs0 = parseFloat(cs.fontSize) || 18, pen = document.createElement('canvas').getContext('2d'); if (fs0 < 80) return false;
+    pen.font = `${cs.fontWeight} ${fs0}px ${cs.fontFamily}`; const mi = pen.measureText('i'), ms = pen.measureText('ı'); if (!mi.actualBoundingBoxAscent || !ms.actualBoundingBoxAscent) return false;
+    const d = mi.actualBoundingBoxRight + mi.actualBoundingBoxLeft, mid = (mi.actualBoundingBoxRight - mi.actualBoundingBoxLeft) / 2 + 0.25, up = mi.actualBoundingBoxAscent + 0.6, xh = ms.actualBoundingBoxAscent;      // the dot: how wide (it is round), its middle from where the i begins, how high its top is over the line. xh: the top of the small letters
+    const box = (k) => { const rg = document.createRange(), tn = n.firstChild; rg.setStart(tn, k); rg.setEnd(tn, k + 1); return rg.getBoundingClientRect(); }, last = t.data.length - 1;      // (the letters are written afresh when the i loses its dot: n.firstChild, not t)
+    // where things are, measured afresh each time (the sentence is still settling into its full size as he sets out)
+    const geo = () => { const gi = box(i), line = gi.top + gi.height * 0.807, cx = gi.left + mid, top = line - up, on = (k) => { const r = box(k); return { x: r.left + r.width / 2 - W / 2 + 2, y: line - xh - Hh + 3 }; };
+      return { cx, top, onDot: { x: cx - W / 2, y: top - Hh + 2 }, asDot: { x: cx - W / 2, y: top + d - Hh + 1 }, tops: [last, i + 1].filter((k, j, a) => k > i && a.indexOf(k) === j).map(on) }; };
+    if (!geo().tops.length) return false;      // (no letters after the i to come in along)
+    const evs = ['wheel', 'pointerdown', 'keydown', 'touchstart'], at = (ms2, fn) => introT.push(setTimeout(() => { if (introOn && el.isConnected) fn(); }, ms2)); let mark = null, anims = [];
+    const done = () => { introOn = false; introEnd = null; introT.forEach(clearTimeout); introT = []; evs.forEach((ev) => removeEventListener(ev, skip, true)); anims.forEach((a) => a.cancel()); anims = []; if (mark) mark.remove(); mark = null; H.dotI(); el.classList.remove('blink'); };
+    const skip = () => { if (!introOn) return; cutAt = performance.now(); done(); touring = false; hopN++; hops.forEach((a) => a.cancel()); hops = []; moving = false; quiet(0); stay(null); go(home); };      // the visitor took over: the dot in its place, and he beside the button
+    introOn = true; touring = true; introEnd = () => { done(); touring = false; };      // (touring: pointing at things does not send him elsewhere meanwhile)
+    evs.forEach((ev) => addEventListener(ev, skip, { capture: true, passive: true }));
+    if (H.tour && H.step() < 1) at(500, () => H.stepTo(1));      // (the first time: what we do and the button come in under the sentence while he is at it, not after)
+    // (Before 2026-12-06 it was put together from his ordinary hops, then drawn as one movement in some sixty poses: "make it world class", "refine the animations".)
+    // A TRAMPOLINE (2026-12-06, the user, of the version before: "the pixar animation need to me way smoother", and then "It needs to look like he tramplines off
+    // the fot also it feels forced can we refine it"). It felt forced because it was staged: he stopped, sank and sprang for each jump as if told to, each
+    // jump had a gravity of its own, and there were beats put in to be looked at (a lean back to "see" the dot, a pleased bob). Now there is ONE rule for all of
+    // it, and nothing is staged:
+    //   everything falls with the same gravity, so how high a jump goes decides how long it lasts, and nothing else does;
+    //   he comes in hopping and never stops: two hops along the letters, the leap onto the dot, and the hopping simply goes on there;
+    //   the dot is a TRAMPOLINE. It sinks deep under him as he lands, slowing him, then throws him back up, higher each time (22px, 38, 60), and trembles
+    //   after he has left it. It is tired a little more by each landing (it stands at 0.76 of itself after the first, 0.5, 0.26), and the fourth one, from the
+    //   highest, puts it flat: the whole sentence dips under that one. He is in its place; he looks out, and blinks;
+    //   his shape follows his speed (long when he is fast, round at the top of a jump, flat when he lands), and he leans as far as he is going across;
+    //   and when he goes, the dot springs back up under him and throws him off, as it did each time before.
+    // Worked out for every frame, sixty to the second. About four seconds. The prints are not laid until he has gone (pics/scrapbook.js: dotting).
+    const g = geo(), A = g.asDot; if (!g.tops.length) return false;
+    const S = { x: g.tops[0].x - A.x, y: g.tops[0].y - A.y }, O = g.tops[1] ? { x: g.tops[1].x - A.x, y: g.tops[1].y - A.y } : S, X0 = zone.W + 12 - A.x;      // the tops of the two letters and the window's right edge, from where he ends
+    const G = 1800, D = (f) => ({ x: 0, y: -d * f }), ph = []; let tc = 0;      // G: how fast things fall, px a second each second. D: standing on the dot, when it is f of itself tall. ph: what he is doing, in order
+    const air = (from, to, up) => { const fall = Math.max(1, up + to.y - from.y), p2 = { kind: 'air', t0: tc, t1: tc + (Math.sqrt(2 * up / G) + Math.sqrt(2 * fall / G)) * 1000, from, to, v0: Math.sqrt(2 * G * up), vin: Math.sqrt(2 * G * fall) }; ph.push(p2); tc = p2.t1; return p2; };
+    const stay = (kind, ms2, more) => { const p2 = Object.assign({ kind, t0: tc, t1: tc + ms2 }, more); ph.push(p2); tc = p2.t1; return p2; };
+    const a1 = air({ x: X0, y: S.y }, S, 30); stay('on', 110, { at: S, vin: a1.vin });                                    // in from the right, onto the last letter
+    const a2 = air(S, O, 24), seen = stay('on', 200, { at: O, vin: a2.vin });                                             // the next letter along, where he sees the dot
+    const a3 = air(O, D(1), O.y + d + 26);                                                                              // the leap onto it
+    const b1 = stay('dot', 150, { ra: 1, c: 0.42, rb: 0.76 }); air(D(0.76 * 1.05), D(0.76), 22);                         // and the hopping goes on: down into it and thrown up, three times, higher each time
+    const b2 = stay('dot', 150, { ra: 0.76, c: 0.24, rb: 0.5 }); air(D(0.5 * 1.05), D(0.5), 38);
+    const b3 = stay('dot', 140, { ra: 0.5, c: 0.08, rb: 0.26 }), a6 = air(D(0.26 * 1.05), D(0.26), 60);
+    const flat = stay('flat', 380, { ra: 0.26, vin: a6.vin }), T = tc, C0 = seen.t0 + 30, LAND = flat.t0;                 // the fourth landing puts it flat, and he settles in its place
+    const lerp = (a2b, b2b, u) => a2b + (b2b - a2b) * u, cl = (u) => Math.max(0, Math.min(1, u)), outq = (u) => 1 - (1 - u) * (1 - u);
+    // how tall the dot is, of itself: under him it sinks (slowing as it goes) and comes back (quickening), a little past where it will rest; left alone, it trembles and is still
+    const dot = (t2) => { let s2 = 1; for (const p2 of ph) { if (t2 < p2.t0) break;
+        if (p2.kind === 'dot') { const u = (t2 - p2.t0) / (p2.t1 - p2.t0), dt = t2 - p2.t1; s2 = u < 0.56 ? lerp(p2.ra, p2.c, outq(u / 0.56)) : u < 1 ? lerp(p2.c, p2.rb * 1.05, Math.pow((u - 0.56) / 0.44, 2)) : p2.rb * (1 + 0.05 * Math.exp(-dt / 80) * Math.cos(2 * Math.PI * dt / 150)); }
+        else if (p2.kind === 'flat') s2 = p2.ra * (1 - outq(cl((t2 - p2.t0) / 75))); } return s2; };
+    const where = (t2) => { const p2 = ph.find((p3) => t2 < p3.t1) || ph[ph.length - 1];
+      if (p2.kind === 'air') { const u = cl((t2 - p2.t0) / (p2.t1 - p2.t0)), tau = Math.max(0, t2 - p2.t0) / 1000; return { p: p2, x: lerp(p2.from.x, p2.to.x, u), y: u >= 1 ? p2.to.y : p2.from.y - p2.v0 * tau + 0.5 * G * tau * tau }; }
+      return p2.kind === 'on' ? { p: p2, x: p2.at.x, y: p2.at.y } : { p: p2, x: 0, y: -d * dot(t2) }; };
+    // every frame of it: where he is, and from how fast he is going, his shape and his lean (both eased over a few frames, so nothing snaps)
+    const N = Math.ceil(T / (1000 / 60)), fx = [], fy = [], fb = [], fm = []; let q = 0, r = -8, was = where(0);
+    for (let k = 0; k <= N; k++) { const t2 = Math.min(T, k * 1000 / 60), w = where(t2), vy = (w.y - was.y) * 60, vx = (w.x - was.x) * 60, p2 = w.p; let want2 = 0; was = w;
+      if (p2.kind === 'air') want2 = -Math.min(0.1, Math.abs(vy) / 5200);                                                 // long when he is fast, round at the top
+      ph.forEach((p3) => { const dt = t2 - p3.t0; if (dt < 0) return;
+        if (p3.kind === 'on') { want2 += (p3.vin / 2600) * Math.min(1, dt / 40) * Math.exp(-dt / 100) * Math.cos(2 * Math.PI * dt / 280); if (t2 < p3.t1 && t2 > p3.t1 - 60) want2 += 0.06 * (1 - (p3.t1 - t2) / 60); }      // a landing on a letter: he gives, and comes back; then presses off
+        else if (p3.kind === 'dot' && t2 < p3.t1) want2 += 0.1 * Math.sin(Math.PI * dt / (p3.t1 - p3.t0));               // on the trampoline: his knees, at the foot of it
+        else if (p3.kind === 'flat') want2 += (p3.vin / 1550) * Math.min(1, dt / 40) * Math.exp(-dt / 105) * Math.cos(2 * Math.PI * dt / 290); });      // the last landing
+      q += (want2 - q) * (k ? 0.5 : 1); r += (Math.max(-10, Math.min(10, vx / 55)) - r) * (k ? 0.22 : 1); const sd = dot(t2), end = k === N;
+      fx.push({ translate: `${(end ? 0 : w.x).toFixed(2)}px 0` }); fy.push({ translate: `0 ${(end ? 0 : w.y).toFixed(2)}px` }); fb.push({ transform: `rotate(${(end ? 0 : r).toFixed(2)}deg) scale(${(1 + 0.75 * (end ? 0 : q)).toFixed(4)}, ${(1 - (end ? 0 : q)).toFixed(4)})` });
+      fm.push({ scale: `${(1 + (1 - sd) * 0.5).toFixed(4)} ${Math.max(0, sd).toFixed(4)}` }); }
+    const M = (x, y) => ({ scale: `${x} ${y}` }), look = (x, y) => { el.style.setProperty('--lx', `${x}px`); el.style.setProperty('--ly', `${y}px`); };
+    out = true; moving = true; missing(true); el.classList.add('out'); el.classList.remove('asleep'); el.dataset.floor = ''; el.dataset.side = 'above'; body.style.rotate = ''; put(A); look(-2, 0);
+    anims.push(el.animate(fx, { duration: T }), fly.animate(fy, { duration: T }), body.animate(fb, { duration: T }));
+    [document.querySelector('.lead .say'), n, document.getElementById('tail')].forEach((w) => { if (w) anims.push(w.animate([{ translate: '0 0' }, { translate: '0 3px', offset: 0.2, easing: 'ease-out' }, { translate: '0 -1px', offset: 0.6, easing: 'ease-in-out' }, { translate: '0 0' }], { duration: 380, delay: LAND, easing: 'ease-out' })); });      // the sentence feels the last one
+    at(seen.t0, () => look(-2, -1));                                                                                   // he sees the dot
+    at(C0, () => { const q2 = geo();                                                                                   // from now it is a mark that can give under him
+      mark = document.createElement('i'); Object.assign(mark.style, { position: 'absolute', left: `${(q2.cx - d / 2).toFixed(2)}px`, top: `${q2.top.toFixed(2)}px`, width: `${d.toFixed(2)}px`, height: `${d.toFixed(2)}px`, borderRadius: '50%', background: cs.color, transformOrigin: '50% 100%', pointerEvents: 'none' });
+      el.before(mark); H.undot(); const ma = mark.animate(fm, { duration: T, fill: 'forwards' }); ma.currentTime = C0; anims.push(ma); });
+    at(b1.t0, () => look(0, 0)); at(LAND - 180, () => look(0, 1));                                                       // on it, he looks ahead; down, with the last one
+    at(T + 60, () => look(0, 0));                                                                                      // in its place: he looks out at the visitor,
+    at(T + 280, () => { el.classList.add('blink'); setTimeout(() => el.classList.remove('blink'), 130); });           // and blinks
+    at(T + 760, () => { const m = mark, back = m ? m.animate([M(1.5, 0), Object.assign({ offset: 0.2, easing: 'ease-in-out' }, M(0.84, 1.24)), Object.assign({ offset: 0.5, easing: 'ease-in-out' }, M(1.07, 0.93)), Object.assign({ offset: 0.76, easing: 'ease-in-out' }, M(0.98, 1.03)), M(1, 1)], { duration: 520, delay: 70, easing: 'ease-out', fill: 'forwards' }) : null;      // off he goes: the dot springs back up under him and throws him, as it did before
+      mark = null; anims = []; introOn = false; introEnd = null; introT.forEach(clearTimeout); introT = []; evs.forEach((ev) => removeEventListener(ev, skip, true)); moving = false;
+      setTimeout(() => H.dotI(), 640); setTimeout(() => { if (back) back.cancel(); if (m) m.remove(); }, 820);      // (the real dot is under the mark for a moment before the mark goes: no frame without one)
+      if (H.tour && H.step() < 4) { tour(true); return; }
+      touring = false; if (el.isConnected && !asking) go(home, () => { if (!want && !on) speak(HI, 3200); }); });
+    return true;
+  }
+  function tour(woke) {      // woke: he has just been the dot of our i (intro), and is standing in its place
+    touring = true;
+    const at = (ms, fn) => tourT.push(setTimeout(() => { if (touring && el.isConnected) fn(); }, ms));
+    const over = () => { touring = false; tourT.forEach(clearTimeout); tourT = []; book.classList.remove('shown'); };
+    H.onStep((n) => { if (n < 4 || !touring) return; over(); if (out) { quiet(0); stay(null); go(home); } else leave(); });      // the visitor took over
+    if (woke) at(60, () => go(afterStop())); else
+    at(450, () => { put(afterStop()); el.dataset.floor = ''; leave(true); });                                         // out of the logo, to the end of our sentence
+    at(1350, () => H.stepTo(1));
+    at(1700, () => speak(zone.W < 600 ? HI : TOUR_SAYS[0], 1700));      // (a phone: only his name. The longer words are as wide as the window there, and stand on the clients' names over the sentence)
+    at(3450, () => { quiet(0); H.stepTo(2); });                                                                        // the prints are laid
+    at(3950, () => { const p = L.querySelector('.sb-print'); if (!p) return; stay(p); go(onPrint(p), () => { if (touring) speak(TOUR_SAYS[1], 1900); }); });
+    // (on a phone the button stays closed: open, it leaves his words a strip 90px wide beside it, three lines tall, which stand on the last line of what we do)
+    at(6750, () => { const open = zone.W >= 600, by = open ? push : 0; quiet(0); stay(null); go({ x: home.x + by, y: home.y, floor: home.floor + by }, () => { if (!touring) return; H.stepTo(3); if (open) book.classList.add('shown'); speak(TOUR_SAYS[2], 2400); }); });
+    at(10000, () => { book.classList.remove('shown'); go(home); });
+    at(10350, () => { over(); H.stepTo(4); });
   }
   // Out of the logo: from where he lies in the logo, at the logo's size and on his side, in one arc to his place, growing and getting up as he comes; he lands,
   // gives a little, and opens his eyes.
-  function leave() {
+  function leave(silent) {      // silent: he does not say hello when he lands (the tour says its own words)
     const r = logo.getBoundingClientRect(), b = el.getBoundingClientRect(), k = r.height / view[3];
     const px = r.left + (r.width - view[2] * k) / 2 + (box.x + box.w / 2) * k, py = r.top + (box.y + box.h / 2) * k, s0 = Math.max(0.12, box.h * k / W);
     const dx = px - (b.left + b.width / 2), dy = py - (b.top + b.height / 2), top = Math.min(dy, 0) - (dy < 0 ? 22 : 46), T = 900;
     out = true; moving = true; missing(true); el.classList.add('out', 'asleep'); body.style.transformOrigin = '50% 50%';
-    el.dataset.side = home.x + W + 192 > zone.W - zone.edge ? 'above' : 'right';
+    el.dataset.side = (parseFloat(el.style.left) || home.x) + W + 192 > zone.W - zone.edge ? 'above' : 'right';      // (where he is put, which is beside Book unless the tour has put him elsewhere)
     el.animate([{ translate: `${dx.toFixed(1)}px 0` }, { translate: '0 0' }], { duration: T, easing: 'cubic-bezier(.3, 0, .7, 1)' });
     fly.animate([{ translate: `0 ${dy.toFixed(1)}px`, easing: 'cubic-bezier(.2, .7, .5, 1)' }, { translate: `0 ${top.toFixed(1)}px`, offset: dy < 0 ? 0.22 : 0.5, easing: 'cubic-bezier(.5, 0, .9, .6)' }, { translate: '0 0' }], { duration: T });
     body.animate([{ scale: s0, rotate: '-90deg' }, { scale: 1, rotate: '0deg', offset: 0.72 }, { scale: 1, rotate: '0deg' }], { duration: T, easing: 'ease-out' });
     setTimeout(() => { body.style.transformOrigin = ''; body.animate([{ transform: 'scale(1.2, .78)' }, { transform: 'scale(.94, 1.08)', offset: 0.45 }, { transform: 'scale(1, 1)' }], { duration: 380, easing: 'ease-out' }); }, T);
     setTimeout(() => { el.classList.remove('asleep'); moving = false; }, T + 260);
-    setTimeout(() => { if (!want && !on) speak(HI, 3200); }, T + 620);
+    setTimeout(() => { if (!silent && !want && !on) speak(HI, 3200); }, T + 620);
   }
   // One hop, from wherever he is (in the middle of another hop, too) to p: { x, y } his left and top, tilt the angle of what he stands on, side where his words go.
   // He crouches, goes up and over as a thrown thing does (steady across; up slowing, down quickening), long in the air and leaning the way he goes, and gives as he lands.
@@ -129,7 +247,13 @@
   // what a photograph is, in his words: its `about` in pics/photos.js (nothing, if it has none: he only sits on it)
   const about = (p) => { const P = window.CY_PHOTOS, f = p.querySelector('.pic'), it = P && f && [...P.family, ...P.team, ...P.work].find((i) => i.key === f.dataset.key); return (it && it.about) || ''; };
   // After the sentence's full stop, standing on the line the letters stand on: one more dot.
-  function afterStop() { const b = document.querySelector('#tail b'); if (!b) return home; const r = R(b); return { x: r.right + 3, y: r.top + r.height * base - Hh + 1 }; }
+  // (Where the sentence is as wide as the window, a phone, there is no room after it: he stands on the full stop itself, a little to its right, clear of the last letter.)
+  function afterStop() {
+    const b = document.querySelector('#tail b'); if (!b) return home; const r = R(b), line = r.top + r.height * base;
+    if (zone && zone.poster) { const fs = parseFloat(getComputedStyle(b).fontSize) || 18; return { x: r.left - fs * 0.27 - W / 2, y: line - fs * 0.546 - Hh + 3, side: 'above' }; }      // (index.html: POSTER. The sentence ends near the window's edge and is far taller than he is: he stands on its last letter, his words over the letters, not across them)
+    if (zone && r.right + 3 + W > zone.W - 8) return { x: r.left + r.width / 2 - W / 2 + 5, y: line - (parseFloat(getComputedStyle(b).fontSize) || 18) * 0.14 - Hh + 2, side: 'above' };
+    return { x: r.right + 3, y: line - Hh + 1 };
+  }
   // What the pointer is over, of the things he goes to: its key, where he stands for it, and what he says there.
   function spot(e) {
     const t = e.target instanceof Element ? e.target : null, x = e.clientX, y = e.clientY, inside = (r, m) => r.width > 0 && x >= r.left - m && x <= r.right + m && y >= r.top - m && y <= r.bottom + m;
@@ -140,7 +264,7 @@
     if (t.closest('.nav .mark')) return { key: 'mark', say: SAYS.mark, at: () => { const r = R('.nav .mark'); return { x: r.right + 9, y: r.top + r.height / 2 - Hh / 2 }; } };
     if (t.closest('#book')) return { key: 'book', say: SAYS.book, at: () => ({ x: home.x + push, y: home.y, floor: home.floor + push }) };      // (the button opens to both sides: clear of it)
     const p = t.closest('.sb-print'); if (p) return { key: p, say: about(p), at: () => onPrint(p) };
-    if (t.closest('#tail, .say, .name')) return { key: 'line', at: afterStop };
+    if (t.closest('#tail, .say, .name')) return zone.poster ? null : { key: 'line', at: afterStop };      // (index.html: POSTER. The sentence is as wide as the page there: a pointer crossing the page is not pointing at it, and he does not leap its whole width each time. The user, 2026-12-05: "Its really glitchy btw")
     const tr = document.querySelector('#trust > span'), cue = document.querySelector('.cue.up');      // (these two cannot be pointed at themselves: by where they stand)
     if (tr && inside(R('#trust'), 4)) return { key: 'trust', say: SAYS.trust, at: () => { const r = R(tr); return { x: r.right - W + 2, y: r.top - Hh + 4, side: 'above' }; } };      // (his words over him: beside him are the logos)
     if (cue && inside(R(cue), 8)) return { key: 'cue', say: SAYS.cue, at: () => { const r = R(cue); return { x: r.right + 7, y: r.bottom - Hh - 1 }; } };
@@ -149,7 +273,7 @@
   // The pointer is over s now (or nothing): he waits a tenth of a second (a pointer crossing the menu is not pointing at all of it), then goes; left with nothing,
   // he keeps his place a while and then goes back beside Book.
   function aim(s) {
-    if (asking || (s ? s.key : null) === (want ? want.key : null)) return;      // (with the questions open he stays where he is)
+    if (asking || touring || (s ? s.key : null) === (want ? want.key : null)) return;      // (with the questions open he stays where he is; and while he is showing the visitor round)
     want = s; clearTimeout(dwell); clearTimeout(idle);
     if (!s) { quiet(500); idle = setTimeout(() => { if (asking) return; stay(null); go(home); }, 1700); return; }
     if (s.key === 'me') { speak(OFFER, 0); return; }      // pointed at himself: he stays where he is, and says to press him
@@ -167,8 +291,15 @@
   function musing() {
     ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart'].forEach((ev) => addEventListener(ev, () => { stirred = performance.now(); }, { passive: true, capture: true }));
     setInterval(() => { const now = performance.now();
-      if (!awake() || asking || moving || on || want || el.classList.contains('asleep') || say.classList.contains('on') || now - stirred < 30000 || now - mused < 30000) return;
-      mused = now; el.style.setProperty('--lx', '0px'); el.style.setProperty('--ly', '-1px'); speak(MUSES[museN++ % MUSES.length], 5200, true); setTimeout(() => el.style.setProperty('--ly', '0px'), 5200); }, 2000);
+      // WHEREVER THE POINTER WAS LEFT (2026-12-05, the user, twice: "wheres the CYimon ponders", "Wheres the afk Cyimon questions"). Until then he only did this with
+      // the pointer resting on bare paper: left on our sentence, a name, a photograph, Book, the menu, Trusted By or himself (most of the middle of the page, with
+      // the larger sentence and photographs), he was "pointed at something" for ever and never said one. Now half a minute of nothing is half a minute of
+      // nothing: he says it from where he stands, in place of what he was saying there, and that comes back after (s: what the pointer is still resting on).
+      const s = want;
+      if (!awake() || asking || moving || touring || el.classList.contains('asleep') || (say.classList.contains('on') && !s) || now - stirred < 30000 || now - mused < 30000) return;
+      mused = now; el.style.setProperty('--lx', '0px'); el.style.setProperty('--ly', '-1px'); speak(MUSES[museN++ % MUSES.length], 5200, true);
+      setTimeout(() => { el.style.setProperty('--ly', '0px'); const back = s && (s.key === 'me' ? OFFER : s.say);
+        if (back && want === s && !asking && !moving && !say.classList.contains('on')) setTimeout(() => { if (want === s && !asking && !moving && !say.classList.contains('on')) speak(back, 0); }, 500); }, 5200); }, 2000);
   }
   // Pressed: the questions. A slip in the page itself (not this layer, which a screen reader does not see), opened beside him, growing upward from his foot.
   function questions() {
@@ -187,9 +318,12 @@
     addEventListener('resize', () => { if (asking) shut(); });
   }
   function ask() {
-    if (!faq || !zone || el.classList.contains('asleep')) return;
+    if (!faq || !zone || el.classList.contains('asleep') || performance.now() - cutAt < 500) return;      // (not by the press that ended his way in: intro)
     asking = true; quiet(0); clearTimeout(dwell); clearTimeout(idle); want = null; stirred = performance.now();
-    const b = fly.getBoundingClientRect(), small = zone.W < 600, w = small ? zone.W - 24 : 304; let x = b.right + 14; if (x + w > zone.W - 16) x = b.left - 14 - w;
+    const b = fly.getBoundingClientRect(), small = zone.W < 600, w = small ? zone.W - 24 : 304; let x = b.right + 14;
+    // (?focus: beside the button he stands under the end of our sentence, which is larger there, and of what we do: the questions open clear of both, over the photograph instead)
+    const words = zone.wheel.x + zone.wheel.w; if (document.documentElement.classList.contains('focus') && !small && b.left < words && x < words + 12 && words + 12 + w <= zone.W - 16) x = words + 12;
+    if (x + w > zone.W - 16) x = b.left - 14 - w;
     const foot = small ? Math.max(12, zone.H - b.top + 10) : Math.max(16, Math.min(zone.H - 120, zone.H - b.bottom - 8));
     faq.style.width = `${w}px`; faq.style.left = `${small ? 12 : Math.max(16, Math.min(zone.W - 16 - w, x))}px`; faq.style.bottom = `${Math.round(foot)}px`; faq.style.maxHeight = `${Math.round(zone.H - foot - 16)}px`;
     faq.querySelectorAll('.cy-faq-q > button').forEach((o) => { o.setAttribute('aria-expanded', 'false'); o.nextElementSibling.hidden = true; });

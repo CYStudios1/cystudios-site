@@ -60,7 +60,7 @@
     const im = f.querySelector('img'); el.ready = im && im.decode ? im.decode().catch(() => {}) : Promise.resolve();      // decoded ahead of time: a photograph decoded at the moment it is first shown held the page for a sixth of a second (measured)
     return el;
   }
-  function place(pl, key) { if (!by[key]) return; pl.key = key; pl.lean = 0; pl.el = build(pl, key); pl.el.style.setProperty('--i', n++); L.append(pl.el); places.push(pl); }
+  function place(pl, key) { if (!by[key]) return; pl.key = key; pl.lean = pl.lean || 0; pl.el = build(pl, key); pl.el.style.setProperty('--i', n++); L.append(pl.el); places.push(pl); }
   H.onLayout((z) => {
     L.textContent = ''; n = 0; places = []; waiting = []; turn = 0;
     const keys = ALL.map((it) => it.key), pick = (want) => (by[want] && !places.some((p) => p.key === want) ? want : keys.find((k) => !places.some((p) => p.key === k)));      // the photograph asked for, or the next one not yet placed
@@ -69,7 +69,80 @@
     const room = Math.min(line - z.safe.y, z.safe.y + z.safe.h - line);      // the room above the line, or below it, whichever is less
     const lc = z.safe.x + lw / 2, rc = z.core.x + z.core.w + gap + rw / 2;
     const f = Math.min(1, (rw - 30) / 598, room / 316);      // (598 by 2 x 316: the room the three need at their full size, whatever their shapes)
-    if (!z.tall && f >= 0.5) {
+    // PROTOTYPE (?focus, 2026-12-05; index.html: FOCUS): the photographs step back behind the sentence. Two prints, not three: the lead right of the sentence, a little
+    // above the line, and one of middle size left of it, a little below, so the three of them (print, sentence, print) lie along one slope, up to the right. The small
+    // print over the lead's corner is left out: it was a third thing to look at, and it covered the end of the lead's strip. Every photograph still has its turn.
+    const FOCUS = document.documentElement.classList.contains('focus'), g = Math.min(1, (rw - 30) / 470, room / 316);
+    // (the page's own layout, FRAMED, below: the two prints' longer side as a pair of upright ones and as a pair of wide ones, and how far they stand from the
+    // words. A leaning print is 0.73 times its longer side across and 1.03 times tall, if it is upright; 1.05 across and 0.8 tall, if it is a wide one: leaning as far as it does after a change, four degrees.)
+    const hd = z.head, edgeL = z.safe.x + 8, edgeR = z.safe.x + z.safe.w - 8, inner = hd ? Math.max(44, Math.min(110, hd.size)) : 0;
+    const sharp = Math.max(...ALL.map((it) => Math.max(it.w, it.h))) * 0.575;      // (no print is shown larger than its file is sharp at: wide, above. 460px, of our parents' four)
+    const wordsL = hd ? Math.min(hd.left, z.core.x + 24) : 0, wordsR = hd ? Math.max(hd.right, z.core.x + z.core.w - 24) : 0;
+    const beside = hd ? Math.min(wordsL - inner - edgeL, edgeR - wordsR - inner) : 0, updown = Math.min(line - z.safe.y - 8, z.safe.y + z.safe.h - 8 - line);      // the room each side of the words (the lesser: the menu is on the left), and above and below the line
+    const up = hd ? Math.min(sharp, beside / 0.73, updown / 0.515, hd.size * 7) : 0, wd = hd ? Math.min(sharp, beside / 1.05, hd.size * 7) : 0;
+    L.still = false;
+    if (FOCUS && z.poster && z.head) {
+      // POSTER (2026-12-05; index.html: POSTER, where the user's words are). The sentence is as wide as the page, so the photographs are set by it, square, as
+      // prints are mounted in an album, not strewn: all four, in a block whose right edge is the sentence's right edge. Two stand on a line just over its last
+      // letters and two hang from a line just under them, so the sentence runs between the pairs. Each pair is a wide print and an upright one of the same
+      // height, and both pairs are the same width, so the block's four edges are straight; the upright is at the right above and at the left below. As large as
+      // the room over and under the letters allows, and as each file is sharp at; clear of what we do (under the sentence) and of the clients' names (over it).
+      // Nothing leans, nothing is taped, and nothing changes places: every photograph is already here (change: L.still).
+      const g = Math.max(10, Math.round(hd.size * 0.08)), v = Math.max(20, Math.round(hd.size * 0.2)), xr = Math.round(hd.right - hd.size * 0.066);      // (xr: where the full stop itself ends, not the room it is given)      // g: between the two of a pair. v: between a pair and the letters
+      const over = hd.top - v - (z.safe.y + 44), under = z.safe.y + z.safe.h - 4 - (hd.base + v);      // the room for a pair over the letters (under the bar at the top), and under them
+      const widest = Math.min((hd.right - hd.left) * 0.34, xr - (z.sub ? z.sub.x + z.sub.w : hd.left) - 56, xr - z.names.right - 40), most = (k) => wide(k, 1e9);
+      const pair = (a, b, across) => { let lo = 20, hi = across - g - 20; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (high(a, m) > high(b, across - g - m)) hi = m; else lo = m; }      // two prints of one height, `across` between them
+        const wa = Math.round((lo + hi) / 2); return [wa, across - g - wa, Math.max(high(a, wa), high(b, across - g - wa))]; };
+      const ups = ALL.filter((it) => P.shape(it) < 1).map((it) => it.key), wds = ALL.filter((it) => P.shape(it) >= 1).map((it) => it.key);
+      if (z.tall && ups.length >= 2 && wds.length >= 2) {
+        // UPRIGHT (a phone, a tablet; 2026-12-06, index.html: ON A PHONE OR A TABLET). The same prints set the same way, in the room an upright window has: a
+        // pair as wide as the sentence over the clients' names, from the sentence's left edge; and, where there is room under the button (a tablet), the
+        // other pair there. Square, untaped, still. (A phone has room for the one pair: the other two photographs are on About.)
+        const T = [by.family ? 'family' : wds[1], by.shoulders ? 'shoulders' : ups[0]], B = [ups.find((k) => k !== T[1]), wds.find((k) => k !== T[0])], x = hd.left, full = xr - x, g2 = Math.max(8, Math.round(hd.size * 0.16));
+        const fit = (a, b, room) => { let across = Math.floor(full); for (let i = 0; i < 3; i++) { const [wa, wb, h] = pair(a, b, across); across = Math.floor(across * Math.min(1, room / h, most(a) / wa, most(b) / wb)); } return across; };
+        const footA = z.names.top - Math.max(14, Math.round(hd.size * 0.3)), roomA = footA - (z.safe.y + 44), acrossA = roomA >= 90 ? fit(T[0], T[1], roomA) : 0;
+        if (acrossA >= 180) { const [a1, b1] = pair(T[0], T[1], acrossA); place({ x, w: a1, bottom: footA, rot: 0, tape: null, tabAt: 0.08 }, T[0]); place({ x: x + a1 + g, w: b1, bottom: footA, rot: 0, tape: null, tabAt: 0.08 }, T[1]); }
+        const headB = z.book ? z.book.y + z.book.h + Math.max(24, Math.round(hd.size * 0.4)) : 1e9, roomB = z.footTop - 20 - headB, acrossB = roomB >= 150 ? fit(B[0], B[1], roomB) : 0;
+        if (acrossB >= 180) { const [a2, b2] = pair(B[0], B[1], acrossB); place({ x, w: a2, top: headB, rot: 0, tape: null, tabAt: 0.08 }, B[0]); place({ x: x + a2 + g, w: b2, top: headB, rot: 0, tape: null, tabAt: 0.08 }, B[1]); }
+        L.still = true;
+      } else
+      if (ups.length >= 2 && wds.length >= 2 && widest >= 220) {
+        const T = [by.family ? 'family' : wds[1], by.shoulders ? 'shoulders' : ups[0]], B = [ups.find((k) => k !== T[1]), wds.find((k) => k !== T[0])]; let across = Math.floor(widest);
+        for (let i = 0; i < 3; i++) { const [a1, b1, h1] = pair(T[0], T[1], across), [a2, b2, h2] = pair(B[0], B[1], across);
+          across = Math.floor(across * Math.min(1, over / h1, under / h2, most(T[0]) / a1, most(T[1]) / b1, most(B[0]) / a2, most(B[1]) / b2)); }
+        if (across >= 220) {
+          const [a1, b1] = pair(T[0], T[1], across), [a2, b2] = pair(B[0], B[1], across), x = Math.round(xr - across);
+          place({ x, w: a1, bottom: hd.top - v, rot: 0, tape: null, tabAt: 0.08 }, T[0]); place({ x: x + a1 + g, w: b1, bottom: hd.top - v, rot: 0, tape: null, tabAt: 0.08 }, T[1]);
+          place({ x, w: a2, top: hd.base + v, rot: 0, tape: null, tabAt: 0.08 }, B[0]); place({ x: x + a2 + g, w: b2, top: hd.base + v, rot: 0, tape: null, tabAt: 0.08 }, B[1]);
+          L.still = true;
+        }
+      }
+    } else if (FOCUS && z.axis != null && z.head) {
+      // The second pass (2026-12-05, the user: "make it world class design", "Focus on the feedback i got"). The sentence is a headline now and everything to read
+      // stands on one left edge (index.html: ONE LINE DOWN THE PAGE), so the prints are placed by the headline, not by the room left over. The lead stands right of
+      // the full stop, in the middle of the room there, its middle a little above the headline's. The second is under "We are", in the column those two words make,
+      // its top level with what we do: it is the smaller by about half, and it leans the other way. So the page is three columns: "We are" over a small print, our
+      // name over what we do and the button, and the lead; and the two prints lie on one slope through the headline, up to the right.
+      const hd = z.head, x1 = z.safe.x + z.safe.w, top = z.safe.y + 8, bot = z.footTop - 20, gut = Math.max(28, Math.min(64, z.W * 0.036)), x0 = hd.right + gut, rw = x1 - x0;
+      const long = Math.min(460, hd.size * 4.5, rw - 8, bot - top - 16);      // (never more than four and a half times the headline's size: it is the second thing on the page, not the first)
+      if (long >= 170) place({ cx: x0 + rw / 2, cy: Math.max(top + long * 0.4, line - long * 0.08), long, rot: 2, tape: -3, tabAt: 0.08, tabRot: -3 }, pick('family'));
+      const ux = hd.left, uw = z.axis - 36 - ux, uy = (z.sub ? z.sub.y : hd.base + hd.size * 0.4) + 4, l2 = Math.min(hd.size * 2.6, uw, bot - uy, long * 0.6);
+      if (long >= 170 && l2 >= 150) place({ cx: ux + uw / 2, cy: uy + l2 / 2, long: l2, rot: -4, tape: { corner: 'l' }, tabAt: 0.1, tabRot: 3 }, pick('shoulders'));
+    } else if (FOCUS && !z.tall && hd && up >= 200) {
+      // FRAMED (2026-12-05). The user, of the page with the sentence in its middle and two prints of different shapes and sizes, one high on the right and one low
+      // on the left: "I feel like the spacing is off idk", "I still feel like theres a lot of blank space", and then "It has to look intentional and be
+      // world-class tho". Nothing about where those two lay could be read as a rule: different sizes, different distances from the window's edges, one up and one
+      // down, two corners of the window empty. So now the two are a pair, and everything about them is the same on both sides:
+      //   the same shape and size (two upright prints, as tall as their files are sharp at, 460px, or as the room beside the words allows);
+      //   on the sentence's own line, the middle of each print on the middle of the letters, so print, sentence and print are one row across the window;
+      //   the same distance from the words (the headline's size: 68px at 1710 across), so the same distance from the window's edges too;
+      //   leaning the same amount, opposite ways, their feet towards the button under the sentence; taped across the top, the date in the middle of the strip.
+      // The paper left over is then four equal margins, not gaps. The two wide photographs still have their turn: every twenty seconds the pair changes for the
+      // pair of the other shape (change, below), in the same places, so the two sides always match.
+      const at = (long, k) => [[long, wordsR + inner + long * k / 2], [long, wordsL - inner - long * k / 2]], U = at(up, 0.73), Wd = wd >= 200 ? at(wd, 1.05) : [null, null];      // a size, and the middle of the right place and of the left
+      place({ cx: U[0][1], cy: line, long: up, rot: 2.5, tape: -3, tabAt: 'mid', tabRot: -3, shape: 'up', set: { up: U[0], wide: Wd[0] } }, pick('open-sign'));      // (the right one first: it is the one CYimon goes to, from the full stop)
+      place({ cx: U[1][1], cy: line, long: up, rot: -2.5, tape: 3, tabAt: 'mid', tabRot: 3, shape: 'up', lean: 0.001, set: { up: U[1], wide: Wd[1] } }, pick('shoulders'));      // (lean: so the two lean opposite ways at every change, as they do here)
+    } else if (!z.tall && f >= 0.5) {
       // Right of the sentence, the lead: the largest print, nearly level, a little above the line, with a small one over its lower right corner, turned the other way.
       // Left, lower down, one of middle size. Three sizes, three angles, three heights, and tape that is not the same twice.
       const cx = rc - 69 * f, cy = line - 69 * f;
@@ -80,7 +153,7 @@
     } else if (!z.tall && rw >= 150) {      // less room: one print right of the sentence, and a smaller one left of it, lower, if it fits
       const big = Math.min(rw - 24, 300, 2 * room - 60), small = Math.min(lw - 24, big * 0.72);
       if (big >= 110) place({ cx: rc, cy: line - 14, long: big, rot: 3, tape: -2, tabAt: 0.9, tabRot: -2.5 }, pick('open-sign'));
-      if (big >= 110 && small >= 110) place({ cx: lc, cy: line + 22, long: small, rot: -4, tape: { corner: 'l' }, tabAt: 0.1, tabRot: 3 }, pick('shoulders'));
+      if (big >= 110 && small >= (FOCUS ? 200 : 110)) place({ cx: lc, cy: line + 22, long: small, rot: -4, tape: { corner: 'l' }, tabAt: 0.1, tabRot: 3 }, pick('shoulders'));      // (?focus: no stamp-sized second print)
     } else {      // an upright window (a phone, a tablet held upright): two prints above the wheel, a wide one and an upright one over its end, large enough to look at
       // (All four in one overlapping row before, 2026-12-03: each was 60 to 150px across, too small to see who is in them.)
       const top = (z.cue ? z.cue.y + z.cue.h : z.safe.y) + 14, end = z.core.y - 12, band = end - top, across = z.safe.w - 10;
@@ -162,10 +235,18 @@
   }
   const fits = (pl, key) => !pl.shape || (pl.shape === 'up') === (P.shape(by[key]) < 1);      // a place with a middle and a size takes any photograph; in a row, an upright place takes an upright one and a wide one a wide one
   function change() {
-    if (!L.classList.contains('lit') || parseFloat(L.style.opacity || '0') < 0.999 || document.visibilityState !== 'visible' || !places.length) return;      // only while our line is showing
+    if (L.still || !L.classList.contains('lit') || parseFloat(L.style.opacity || '0') < 0.999 || document.visibilityState !== 'visible' || !places.length) return;      // only while our line is showing
     if (!turn) waiting = ALL.map((p) => p.key).filter((k) => !places.some((pl) => pl.key === k));
     // (Not the photograph CYimon is on, saying what it is: the next place instead. 2026-12-04, the user: "if Cyimon is exmplaining a picture thats gonna be falling off
     // it shouldnt fall off it should be a diff one". pics/dot.js marks it: L.busyPrint.)
+    if (places.length === 2 && places[0].set && places[1].set) {      // FRAMED (above): a matched pair. Every other turn both change, for the two of the other shape (or change sides, if there are not two, or no room for them)
+      if (turn % 2 === 0) { turn++; return; }
+      if (L.busyPrint) return;      // (CYimon is on one, saying what it is: at the next turn)
+      const to = places[0].shape === 'up' ? 'wide' : 'up', next = places[0].set[to] ? waiting.filter((k) => (P.shape(by[k]) < 1) === (to === 'up')).slice(0, 2).reverse() : [];
+      if (next.length === 2) places.forEach((pl, i) => { waiting.splice(waiting.indexOf(next[i]), 1); waiting.push(pl.key); pl.shape = to; [pl.long, pl.cx] = pl.set[to]; setDown(pl, next[i], i * 1100); });
+      else { const [a, b] = places, ka = a.key; setDown(a, b.key, 0); setDown(b, ka, 1100); }
+      turn++; return;
+    }
     if (L.busyPrint && places.length > 1 && places[turn % places.length].el === L.busyPrint) turn++;
     if (L.busyPrint && places[turn % places.length].el === L.busyPrint) return;
     const pl = places[turn % places.length], i = waiting.findIndex((k) => fits(pl, k));
@@ -175,12 +256,14 @@
   }
   H.onArrive(() => {
     if (H.reduced) { L.classList.add('lit', 'settled'); return; }
+    const toured = H.tour && H.step() < 2, dotting = !toured && !!H.predot, held = toured || dotting, t0 = held ? 40 : 380;      // (dotting: index.html, DOTTING THE I. One thing at a time: the prints are laid when CYimon has finished with the dot of the i, not round him while he is at it)      // (?focus=3, index.html: TOUR) the prints wait for CYimon: they are laid when he turns to them, step 2
     const begin = () => {
-      places.forEach((pl, i) => lay(pl.el, 380 + i * 320));      // each print is set down in its turn (after the menu has started in), and its picture comes out; the mounts come after, by their own styles
+      places.forEach((pl, i) => lay(pl.el, t0 + i * 320));      // each print is set down in its turn (after the menu has started in), and its picture comes out; the mounts come after, by their own styles
       L.classList.add('lit');
-      setTimeout(() => L.classList.add('settled'), 380 + places.length * 320 + 2000);      // every print is down: from here pointing at one lifts it at once
+      setTimeout(() => L.classList.add('settled'), t0 + places.length * 320 + 2000);      // every print is down: from here pointing at one lifts it at once
       clearInterval(timer); timer = setInterval(change, EVERY);
     };
-    Promise.race([Promise.all(places.map((pl) => pl.el.ready)), new Promise((ok) => setTimeout(ok, 700))]).then(begin);      // once their photographs are decoded (or after 0.7s at most)
+    const start = () => Promise.race([Promise.all(places.map((pl) => pl.el.ready)), new Promise((ok) => setTimeout(ok, 700))]).then(begin);      // once their photographs are decoded (or after 0.7s at most)
+    let begun = false; if (toured) H.onStep((n) => { if (n >= 2 && !begun) { begun = true; start(); } }); else if (dotting) H.onDotted(() => { if (!begun) { begun = true; start(); } }); else start();
   });
 })();
