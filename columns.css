@@ -145,6 +145,40 @@ html, body { height: 100%; overflow: hidden; }
   .sv-where { display: none; }
 }
 
+/* HIERARCHY (2026-12-09, feedback the user passed on: "The accordion on the services page is good but ... the visual hierarchy isnt good"). What was wrong:
+   a column's NAME, the thing it sells, was 18px, smaller than its grey number (the name's size, 96px) and hardly larger than the 14px words under its picture,
+   and the "Build · Care" under it was in ink, as dark as the name; open, the name, the number and the same words again leapt across to the right while the card
+   stood at the left, stretched to the foot with an empty middle, so nothing said where to start (on a phone the words came before the name).
+   Now each column reads in one order, the same open or closed: its name (28px, ink, the one strong thing in it), its picture, its few words, the small grey
+   lines. A + beside the name says it opens; open, the + turns to ×, and the card comes in beside the picture, as tall as what is in it: nothing else moves. */
+:root { --head: 108px; }      /* the head is taller by the name, less its gap: 36 (two lines of the line over it) + 32 + 16 + 24 */
+.sv-title { margin: 0 0 16px; font: 500 28px/32px var(--face); letter-spacing: -.02em; }
+.sv-kind { color: var(--grey); }
+.sv-open { display: inline-flex; align-items: center; gap: 12px; }
+.sv-open::after { content: ''; flex: none; width: 24px; height: 24px; border-radius: 50%; color: var(--ink); background-color: transparent;
+                  background-image: linear-gradient(currentColor, currentColor), linear-gradient(currentColor, currentColor); background-size: 10px 1.5px, 1.5px 10px; background-position: center; background-repeat: no-repeat;
+                  box-shadow: inset 0 0 0 1px var(--line); transition: rotate .5s var(--ease), color .3s ease, background-color .3s ease, box-shadow .3s ease; }
+@media (hover: hover) { .sv-col:hover .sv-open::after { color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); } }
+.sv-col.open .sv-open::after { rotate: 45deg; color: var(--accent); background-color: var(--wash); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent); }
+.sv-card h3 { font-size: 20px; line-height: 24px; letter-spacing: -.01em; }
+.sv-card .bill { margin-top: 4px; }
+@media (min-width: 641px) {
+  /* open, a column's number and name stay where they are (every column: on Contact too, so all of them open the same way), and what opens comes in under
+     the name: beside the picture, for a column with one card (all of Services, and Contact's call); in the picture's place, for one wider than that (the letter,
+     the three ways to find us) */
+  .sv-col.open .sv-num { left: var(--pad); color: var(--num); font-size: var(--numsize, 48px); }
+  .sv-col.open .sv-head { left: var(--pad); }
+  .sv-desc { display: none; }      /* (what it said is in the few words under the picture, and in the cards) */
+  .sv-col.open:has(.sv-deck.one) .sv-rest { opacity: 1; pointer-events: auto; }
+  .sv-col:has(.sv-deck.one) .sv-plans { left: var(--rest); translate: -12px 0; }
+  .sv-col.open:has(.sv-deck.one) .sv-plans { translate: 0 0; }
+  .sv-deck { align-content: start; }      /* the cards as tall as the tallest of them, not stretched to the foot of the window with an empty middle */
+}
+@media (max-width: 640px) {
+  .sv-col { display: flex; flex-direction: column; }
+  .sv-col > .sv-num { order: 0; } .sv-col > .sv-head { order: 1; } .sv-col > .sv-desc { order: 2; } .sv-col > .sv-rest, .sv-col > .sv-plans { order: 3; }      /* its name, then what it is */
+}
+
 /* A THUMB'S ROOM (2026-12-06, the user: "optimize it for mobi"). Measured on a phone: nothing ran off the side and no words were under 12px, but "Book a free
    call" was 17px tall to press and a column's heading 26px. Each is 44px tall to the finger now, the words where they were (the room is added round them and
    taken back from the gap, so nothing moves). */

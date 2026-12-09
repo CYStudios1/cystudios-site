@@ -34,7 +34,7 @@
     ['Do you do social media too?', 'Yes. We film at your place and make the videos and graphics, with captions in English and Korean. We can bring in local creators too.'],
     ['Where are you based?', 'Los Angeles, New York and Chicago. We speak English and Korean.'],
   ];
-  const SAYS = { 'work.html': 'Our clients’ sites.', 'services.html': 'What we can do for you.', 'about.html': 'How we got started.', 'contact.html': 'Say hello.',
+  const SAYS = { '/work': 'Our clients’ sites.', '/services': 'What we can do for you.', '/about': 'How we got started.', '/contact': 'Say hello.',
                  mark: 'That’s where I live.', book: 'A free 30-minute call.', trust: 'A few of our clients.', cue: 'Scroll to meet them.' };
   let el = null, fly = null, body = null, say = null, box = null, view = [0, 0, 223.27, 348.24], without = '', W = 26, Hh = 24, zone = null, home = { x: 0, y: 0 }, push = 0;
   let out = false, hush = 0, want = null, on = null, dwell = 0, idle = 0, hops = [], hopN = 0, moving = false, base = 0.8, faq = null, asking = false, stirred = performance.now(), mused = 0, museN = 0;
@@ -306,7 +306,7 @@
     faq = document.createElement('div'); faq.className = 'cy-faq'; faq.id = 'cy-faq'; faq.hidden = true; faq.setAttribute('role', 'dialog'); faq.setAttribute('aria-label', 'Questions, answered by CYimon');
     faq.innerHTML = `<div class="cy-faq-top"><b>Ask CYimon</b><button type="button" class="cy-faq-x" aria-label="Close the questions">×</button></div>`
       + FAQ.map(([q, a], i) => `<div class="cy-faq-q"><button type="button" aria-expanded="false" aria-controls="cy-faq-a${i}"><span>${q}</span><i aria-hidden="true"></i></button><p id="cy-faq-a${i}" hidden>${a}</p></div>`).join('')
-      + `<p class="cy-faq-more">Need more help? <a href="${book.href}" target="_blank" rel="noopener">Book a free call<span class="arw ne">→</span></a> or <a href="contact.html">write to us</a>. We reply within 1 business day.</p>`;
+      + `<p class="cy-faq-more">Need more help? <a href="${book.href}" target="_blank" rel="noopener">Book a free call<span class="arw ne">→</span></a> or <a href="/contact">write to us</a>. We reply within 1 business day.</p>`;
     document.body.append(faq);
     faq.addEventListener('click', (e) => { const t = e.target instanceof Element ? e.target : null; if (!t) return;
       if (t.closest('.cy-faq-x')) { shut(); return; }

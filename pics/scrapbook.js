@@ -49,8 +49,8 @@
     // to a second line, which the strip does not show (pics/scrapbook.css: .two). Not with the marker hand, which is larger.
     if (it.place && !MARKER) { const at = document.createElement('b'); at.textContent = it.place; cap.append(at); cap.classList.add('two'); }
     paper.append(f, cap); el.append(paper);
-    if (pl.pin) { const pw = Math.round(Math.max(22, Math.min(36, w * 0.11))), k = pw / 44, pinEl = new Image(); pinEl.src = 'assets/pin.svg'; pinEl.alt = ''; pinEl.className = 'sb-pin'; pinEl.decoding = 'async';      // PINNED (2026-12-07, feedback the user passed on: "Add the pins to the pictures and have them positioned a little angled more"): the persimmon pin About had, through the middle of the top edge, its needle's point (14, 40 of its 44 by 48) a little into the paper
-      Object.assign(pinEl.style, { width: `${pw}px`, height: `${Math.round(48 * k)}px`, left: `${Math.round(w / 2 - 14 * k + (pl.pinAt || 0) * w)}px`, top: `${Math.round(Math.max(6, b * 1.6) - 40 * k)}px` }); el.append(pinEl); }
+    if (pl.pin) { const pw = Math.round(Math.max(26, Math.min(44, w * 0.13))), k = pw / 40, pinEl = new Image(); pinEl.src = `assets/pin-${pl.pin}.svg`; pinEl.alt = ''; pinEl.className = 'sb-pin'; pinEl.decoding = 'async';      // PINNED (2026-12-07, feedback the user passed on: "Add the pins to the pictures and have them positioned a little angled more"): the persimmon pin About had, through the middle of the top edge, its needle's point (14, 40 of its 44 by 48) a little into the paper
+      Object.assign(pinEl.style, { width: `${pw}px`, height: `${pw}px`, left: `${Math.round(w / 2 - 18 * k + (pl.pinAt || 0) * w)}px`, top: `${Math.round(Math.max(7, b * 1.2) - 18 * k)}px` }); el.append(pinEl); }      // OUR DOTS (2026-12-09, the user: "make the pins match our branding a little more it looks so basic"): each pin is one of the dots of our logo, in our violet, seen from above (assets/pin-1.svg to pin-4.svg: top left, the middle one, bottom left, bottom right), its middle (18, 18 of its 40 by 40) in the print's top edge. The persimmon pushpin before it: assets/pin.svg
     el.pivot = '50% 0'; el.sag = pl.rot > 0 ? -1 : 1; el.swing = 0.45;      // how it hangs when its tape gives: from the middle of its top edge, turning a little (a strip across the top) ...
     if (pl.tape != null) {
       const t = document.createElement('i'), [tw, th] = tapeOf(pl); let a = pl.tape; t.className = 'sb-tape'; t.style.setProperty('--tw', `${tw}px`); t.style.setProperty('--th', `${th}px`);
@@ -103,9 +103,9 @@
         const T = [by.family ? 'family' : wds[1], by.shoulders ? 'shoulders' : ups[0]], B = [ups.find((k) => k !== T[1]), wds.find((k) => k !== T[0])], x = hd.left, full = xr - x, g2 = Math.max(8, Math.round(hd.size * 0.16));
         const fit = (a, b, room) => { let across = Math.floor(full); for (let i = 0; i < 3; i++) { const [wa, wb, h] = pair(a, b, across); across = Math.floor(across * Math.min(1, room / h, most(a) / wa, most(b) / wb)); } return across; };
         const footA = z.names.top - Math.max(14, Math.round(hd.size * 0.3)), roomA = footA - (z.safe.y + 44), acrossA = roomA >= 90 ? fit(T[0], T[1], roomA) : 0;
-        if (acrossA >= 180) { const [a1, b1] = pair(T[0], T[1], acrossA); place({ x, w: a1, bottom: footA, rot: -2, tape: null, pin: true, tabAt: 0.08 }, T[0]); place({ x: x + a1 + g, w: b1, bottom: footA, rot: 3, tape: null, pin: true, tabAt: 0.08 }, T[1]); }
+        if (acrossA >= 180) { const [a1, b1] = pair(T[0], T[1], acrossA); place({ x, w: a1, bottom: footA, rot: -2, tape: null, pin: 1, tabAt: 0.08 }, T[0]); place({ x: x + a1 + g, w: b1, bottom: footA, rot: 3, tape: null, pin: 2, tabAt: 0.08 }, T[1]); }
         const headB = z.book ? z.book.y + z.book.h + Math.max(24, Math.round(hd.size * 0.4)) : 1e9, roomB = z.footTop - 20 - headB, acrossB = roomB >= 150 ? fit(B[0], B[1], roomB) : 0;
-        if (acrossB >= 180) { const [a2, b2] = pair(B[0], B[1], acrossB); place({ x, w: a2, top: headB, rot: -3, tape: null, pin: true, tabAt: 0.08 }, B[0]); place({ x: x + a2 + g, w: b2, top: headB, rot: 2, tape: null, pin: true, tabAt: 0.08 }, B[1]); }
+        if (acrossB >= 180) { const [a2, b2] = pair(B[0], B[1], acrossB); place({ x, w: a2, top: headB, rot: -3, tape: null, pin: 3, tabAt: 0.08 }, B[0]); place({ x: x + a2 + g, w: b2, top: headB, rot: 2, tape: null, pin: 4, tabAt: 0.08 }, B[1]); }
         L.still = true;
       } else
       if (ups.length >= 2 && wds.length >= 2 && widest >= 220) {
@@ -114,8 +114,8 @@
           across = Math.floor(across * Math.min(1, over / h1, under / h2, most(T[0]) / a1, most(T[1]) / b1, most(B[0]) / a2, most(B[1]) / b2)); }
         if (across >= 220) {
           const [a1, b1] = pair(T[0], T[1], across), [a2, b2] = pair(B[0], B[1], across), x = Math.round(xr - across);
-          place({ x, w: a1, bottom: hd.top - v, rot: -2, tape: null, pin: true, tabAt: 0.08 }, T[0]); place({ x: x + a1 + g, w: b1, bottom: hd.top - v, rot: 3, tape: null, pin: true, tabAt: 0.08 }, T[1]);
-          place({ x, w: a2, top: hd.base + v, rot: -3, tape: null, pin: true, tabAt: 0.08 }, B[0]); place({ x: x + a2 + g, w: b2, top: hd.base + v, rot: 2, tape: null, pin: true, tabAt: 0.08 }, B[1]);
+          place({ x, w: a1, bottom: hd.top - v, rot: -2, tape: null, pin: 1, tabAt: 0.08 }, T[0]); place({ x: x + a1 + g, w: b1, bottom: hd.top - v, rot: 3, tape: null, pin: 2, tabAt: 0.08 }, T[1]);
+          place({ x, w: a2, top: hd.base + v, rot: -3, tape: null, pin: 3, tabAt: 0.08 }, B[0]); place({ x: x + a2 + g, w: b2, top: hd.base + v, rot: 2, tape: null, pin: 4, tabAt: 0.08 }, B[1]);
           L.still = true;
         }
       }
