@@ -958,7 +958,7 @@ function loadPics() {
   css('pics/base.css'); css(`pics/${TRIAL}.css`); js('pics/photos.js').then(() => js(`pics/${TRIAL}.js`))
     .then(() => { if (q.get('dot') !== 'none') { css('pics/dot.css'); return js('pics/dot.js'); } });      // CYimon, the logo's dot as a small helper (pics/dot.js). The page's own since 2026-12-04 (the user, of pushing this: "The push should include Cyimon tho"); ?dot=none: the page without him.
 }
-function stopIntro() { if (intro) { intro = null; goal = rest = Math.round(at); if (behind && behind.layer.play && !REDUCED && !allOpen) behind.layer.play().catch(() => {}); } }      // cut short: the site it stopped on plays its film
+function stopIntro() { if (intro) { intro = null; goal = rest = Math.round(at); } }      // cut short: the site it stops on plays its film once it is at rest (stepCard)
 // Once the opening roll has settled, everything round the wheel is pushed in from outside the window, one after another (2026-11-25, the user: "like they were displaced
 // outside of the screen and got pushed in ... starting from our logo all the way to clients' stories ... a steep ease out"). Each starts just past the edge nearest it, out of
 // sight, and comes in to its place: the logo, Work, Services, About and Contact from the left (from the foot on a narrower window, where they stand along it), the line from
@@ -1053,9 +1053,11 @@ function showPost(e) {
   if (postOf && postOf === e) return;
   if (postOf) { postOf = null; postCard.classList.remove('on'); const f = postCard.querySelector('iframe'); if (f) f.remove(); setTimeout(() => { if (!postOf) postCard.hidden = true; }, 450); }
   if (!e || !e.post || q.has('bare')) return;
-  postTimer = setTimeout(() => {
+  postTimer = setTimeout(function ask() {
     if (shown !== e || intro || allOpen || Math.abs(goal - at) > 0.02) return;
-    const wide = innerWidth >= 900 && innerWidth > innerHeight * 1.15, id = (e.post.match(/\/(?:p|reel)\/([^/?#]+)/) || [])[1]; if (!id) return;
+    const wide = innerWidth >= 900 && innerWidth > innerHeight * 1.15;
+    if (wide && C.g < 1) { postTimer = setTimeout(ask, 120); return; }      // Instagram's player is asked for once the site has grown, not while it grows: loading it then held the growing up for 50 to 70ms (measured 2026-12-17)
+    const id = (e.post.match(/\/(?:p|reel)\/([^/?#]+)/) || [])[1]; if (!id) return;
     postOf = e; postCard.classList.toggle('pill', !wide); postCard.style.setProperty('--ps', Math.min(1, (innerHeight - 150) / 690).toFixed(3));
     postCard.innerHTML = wide
       ? `<div class="post-frame"><iframe src="https://www.instagram.com/p/${id}/embed/" title="${e.name}’s reel, on Instagram" loading="lazy" scrolling="no" allow="autoplay; encrypted-media; picture-in-picture; clipboard-write" allowfullscreen></iframe><a class="post-cap" href="${e.post}" target="_blank" rel="noopener">A reel by the creator we matched ${e.name} with <span class="arw ne">→</span></a></div>`
@@ -1097,10 +1099,11 @@ function showBehind(e, atOnce) {
     }
     if (e.p === 0) { e.z = ++stack; e.layer.style.zIndex = e.z; }          // a site not yet on screen goes on top of the pile; one already showing stays where it is and what is over it fades away
     LAYERS.forEach((c) => { c.rising = c === e || (c.z < e.z && c.rising && c.p >= 0.3); });      // 0.3 of the way through the fade is about half strength
-    // its film starts at once (not behind a mock-up, which wants the top of the site held still). Not during the opening roll (2026-11-26, the user: the roll "feels like
-    // there are moments of stagger"): there each site is up for a moment only, and starting a film wakes a video decoder, nine in two seconds, so the roll skipped.
-    // There each site shows its still, which is its film's first frame; the films play as before once the roll is over. (Films during the roll: before-smooth-roll.html.)
-    if (e.layer.play && !REDUCED && !allOpen && !q.has('bare') && !intro) e.layer.play().catch(() => {});
+    // Its film does not start here but once the wheel has come to rest on it (stepCard). Starting a film wakes a video decoder, and the films are 3200 by 2000: at first
+    // only the opening roll went without (2026-11-26, the user: the roll "feels like there are moments of stagger"), but a scroll through the names woke them one after
+    // another just the same (2026-12-17, the user: "its still laggy sometimes"). Measured in their Chrome: 49 to 55 frames a second with freezes of up to 240ms, and a
+    // steady 60 with no film started on the way. A site passed shows its still, or the frame its film was last stopped on.
+    e.asked = false;
     hero.classList.toggle('on-paper', paperBehind()); paint();      // paper or a site behind: the veil over the site and the colour of the names follow it, during the roll too
     // (Skipping this during the roll, 2026-11-26, left the veil off and the names in ink over the sites, so they flashed and the names faded: before-roll-veil.html.)
   }
@@ -1334,6 +1337,8 @@ function stepCard(dt, now) {
   const still = !intro && !drag && !allOpen && !flying && shown && !shown.us && behind === shown && shown.p >= 1
     && at === goal && Number.isInteger(goal) && now - wheeling > 110;
   if (!still) C.calm = now;
+  // the site has arrived and the wheel is at rest: its film starts now, asked for once (a browser may refuse, to save power), well before the card grows
+  else if (!behind.asked) { behind.asked = true; if (behind.layer.play && behind.layer.paused && !REDUCED && !q.has('bare')) behind.layer.play().catch(() => {}); }
   const grow = still && now - C.calm >= WAIT, ours = allOpen || !behind || (!!behind.us && !SHEET.on) || !!intro;      // no card while the opening roll runs: each site fills the window
   C.g = STILL ? +grow : clamp(C.g + (grow ? dt / GROW : -dt / BACK), 0, 1);
   C.u = STILL || REDUCED ? +ours : clamp(C.u + (ours ? dt : -dt) / BACK, 0, 1);
@@ -1354,7 +1359,10 @@ function stepCard(dt, now) {
   const inCard = showIn(card, true);
   CLIENTS.forEach((c) => {
     const R = rising.includes(c) ? mixRect(C.tiles.get(c), card, REDUCED ? 1 : inOut(c.p)) : null, v = R ? showIn(R, true) : inCard;
-    c.rect = R || card; c.layer.style.transform = v.tf; c.layer.style.clipPath = v.clip;
+    // Only the sites on screen are moved (first fixed 2026-11-26, lost when this page was set back to an older copy, and put back 2026-12-17): moving and clipping all nine
+    // on every frame made the card stutter as it grew, once a few films had played. One not showing keeps its last place until it is behind the sentence again.
+    c.rect = R || card; if (c !== behind && c.p <= 0) return;
+    c.layer.style.transform = v.tf; c.layer.style.clipPath = v.clip;
   });
   // the site under the sentence: the highest in the pile that is mostly there and reaches the middle of the window. Over it the sentence is paper on the dim, which covers
   // only that site, where it is; with no site under it, the sentence is ink on our paper.
