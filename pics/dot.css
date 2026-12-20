@@ -11,7 +11,9 @@
 .pics .dot-eyes { position: absolute; inset: 0; translate: var(--lx, 0px) var(--ly, 0px); transition: translate .12s steps(2, end); }
 .pics .dot-eyes i { position: absolute; background: var(--page); transition: scale .07s linear; }
 .pics .dot.blink .dot-eyes i, .pics .dot.asleep .dot-eyes i { scale: 1 .14; }
-@media (hover: hover) { .pics .dot.out:hover .dot-body { translate: 0 -3px; } }      /* pointed at, he stands up a little */
+/* pointed at, he spins once about his middle (2026-12-19, the user: "on hover of CYimon instead of lifting him can we have him spin") */
+@keyframes cy-spin { from { rotate: 0deg; } to { rotate: 360deg; } }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .pics .dot.out:hover .dot-body { transform-origin: 50% 50%; animation: cy-spin .7s cubic-bezier(.45, 0, .2, 1); } }
 /* what he says: a slip of the prints' paper beside him, with their hairline and hard shadow; it goes where he goes */
 .pics .dot-say { position: absolute; left: calc(100% + 11px); top: 50%; transform: translateY(-50%); z-index: 1; margin: 0; padding: 7px 10px 8px; width: max-content; max-width: 176px;
                  font: 500 12px/16px var(--face); color: var(--ink); background: #FBFAF6; box-shadow: 0 0 0 1px rgba(23, 28, 12, .10), 2px 3px 0 rgba(23, 28, 12, .07);
@@ -46,3 +48,11 @@
 .cy-faq-more .arw { display: inline-block; margin-left: 3px; font: 500 11px/1 var(--face); rotate: -45deg; }
 .cy-faq :focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 @media (prefers-reduced-motion: reduce) { .pics .dot-body, .pics .dot-eyes, .pics .dot-eyes i, .pics .dot-say, .cy-faq, .cy-faq-q > button i::after { transition: none; } }
+/* HE IS THE FULL STOP (2026-12-16): a rounded square, the sentence's full stop exactly (index.html: THE FULL STOP IS A SQUARE), so he can stand in its place
+   with no seam: the same violet, the same corners, no shadow. */
+.pics .dot-sq { position: absolute; inset: 0; background: var(--accent); border-radius: 24%; }
+.pics .dot-eyes i { border-radius: 0.5px; }
+/* under him (he is our full stop, and there is no room beside him: a phone): the same as over him, turned over */
+.pics .dot-say.below { left: var(--al, -10px); top: calc(100% + 9px); bottom: auto; transform: none; translate: 0 -5px; }
+.pics .dot-say.below.on { translate: 0 0; }
+.pics .dot-say.below::before { left: var(--tail, 20px); top: -4px; bottom: auto; box-shadow: -1px -1px 0 rgba(23, 28, 12, .10); }

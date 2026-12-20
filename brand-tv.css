@@ -5,7 +5,7 @@
    Their frames were measured, not sampled: nothing is pure black (the darkest is a plum charcoal), whites bloom warm, colour is faint (median chroma 0.03),
    and what colour there is comes as a warm and cool pair in about equal parts: skin and tan sets against a royal-blue studio backdrop.
 
-   Bloom #F6F0E8        the page: a white blouse under studio lights, under the hanji fibres
+   Bloom #FAF7F2        the page (#F6F0E8 until 2026-12-19, the user: "what if we made the bg slightly whiter"): a white blouse under studio lights, under the hanji fibres
    Plum ink #261F25     every word, 14.2 to 1: the darkest the footage ever gets
    Indigo #5F48DA       ours alone, as on the site before (2026-11-29, the user: "can we try adding the indigo from the previous ... into this new one but keep
                         everything else the same"): links, the full stop, the logo, Contact, the badge's gradient. Paper words on it 5.4 to 1.
@@ -17,17 +17,17 @@
    The pictures (data-screen="on", the default with this brand; ?screen=0 shows the palette alone) are then (grain and TV) until they develop into now (clear): see the end of this file. */
 
 html[data-brand="tv"] {
-  --page: #F6F0E8; --ink: #261F25; --accent: #5F48DA; --on-accent: var(--page);
+  --page: #FAF7F2; --ink: #261F25; --accent: #5F48DA; --on-accent: var(--page);
   --accent-light: #A79AEB;      /* the indigo lightened, for marks over a dark site: 6.5 to 1 on ink */
   --wash: #ECE9FB;              /* selected text */
   --line: rgba(38, 31, 37, .2);
   --grey: #70696F; --faint: #9F9896;
   --skin: #CBAA8E; --set-yellow: #E0C07B;
-  --bar: rgba(246, 240, 232, .82);
+  --bar: rgba(250, 247, 242, .82);
   --bar-violet: linear-gradient(180deg, #4C49CB, #7168A1);      /* the badge and Contact: the user's own gradient from Figma, as on the site before */
 }
 html[data-brand="tv"] body { --bar-violet: linear-gradient(180deg, #4C49CB, #7168A1); --accent-light: #A79AEB; }      /* home sets these on the body, so they are set there too */
-html[data-brand="tv"] body.all-open.on-paper { --bar: rgba(246, 240, 232, .86); }
+html[data-brand="tv"] body.all-open.on-paper { --bar: rgba(250, 247, 242, .86); }
 html[data-brand="tv"] .slice { background-color: #E6DED4; }      /* All Work, before a picture arrives */
 
 /* the Work page and Services: white behind a site, and the frame still to come, bare paper */

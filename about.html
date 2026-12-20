@@ -6,10 +6,10 @@
 <title>About · CYStudios</title>
 <meta name="description" content="We come from family businesses like the ones we work with: a digital studio that helps small businesses share their stories online.">
 <link rel="canonical" href="https://cy-studios.com/about">
-<link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
+<link rel="icon" type="image/png" href="/assets/cy-logo.png">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="theme-color" content="#F5F4F0">
+<meta name="theme-color" content="#FAF7F2">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="CYStudios">
 <meta property="og:title" content="About · CYStudios">
@@ -26,7 +26,7 @@
 <link rel="stylesheet" href="brand-tv.css">      <!-- PROTOTYPE ONLY: ?brand=tv tries Living-room TV (2026-11-28) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400..500;1,14..32,400..500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://use.typekit.net/dyy4wjw.css">
 <link rel="stylesheet" href="pages.css">
 <style>
   /* ABOUT, AS A PAGE (2026-12-06, the user: "refine all the other parts like the about section is very week"). Until now it was the frame that stood between our
@@ -40,9 +40,9 @@
        and white, the work in colour): pointed at, one comes into colour;
        and the way on to the work under them, with the way to book at the foot as on the other pages.
      The statement and the photographs are the user's own; the line under the name is a draft of mine (see it, below). It comes in once, from below, a part at a time. */
-  .ab { position: fixed; inset: 0; --intro: clamp(400px, 34vw, 560px); --h1: clamp(52px, calc((var(--intro) - 96px) / 4.5), 96px); --row: 38%; }
+  .ab { position: fixed; inset: 0; --intro: clamp(400px, calc(34vw / var(--z, 1)), 560px); --h1: clamp(52px, calc((var(--intro) - 96px) / 4.5), 96px); --row: 38%; }
   .ab-name { position: absolute; left: 144px; top: var(--row); width: calc(var(--intro) - 96px); }
-  .ab-name h1 { margin: 0 0 16px; font: 500 var(--h1)/1 var(--face); font-variation-settings: "opsz" 32; letter-spacing: -.035em; color: var(--ink); white-space: nowrap; }
+  .ab-name h1 { margin: 0 0 16px; font: 500 var(--h1)/1 var(--display); font-variation-settings: "opsz" 32; letter-spacing: -.035em; color: var(--ink); white-space: nowrap; }
   .ab-name h1 b, .ab-name p b, .ab-say b { font-weight: 500; color: var(--accent); }
   .ab-name p { margin: 0; max-width: 21em; font: 500 18px/26px var(--face); color: var(--grey); text-wrap: balance; }
   .ab-name p strong, .ab-say strong { font-weight: 500; color: var(--ink); }
@@ -51,13 +51,13 @@
   @media (hover: hover) { .ab-link:hover, .ab-on:hover { text-decoration: underline; text-underline-offset: 4px; } }
   /* the statement and the photographs, from where the columns begin on the other pages to the window's right edge. The photographs' top is level with the first
      line under the page's name (as the pictures in the columns are, on Services); the statement stands over them, and the way on under them */
-  .ab-main { position: absolute; left: calc(112px + var(--intro) + 24px); right: var(--edge); top: calc(var(--row) + var(--h1) + 21px); --across: calc(100vw - 112px - var(--intro) - 24px - var(--edge)); --ph: min(25vh, calc((var(--across) - 36px) / 4.32)); }
-  .ab-say { position: absolute; left: 0; bottom: calc(100% + clamp(28px, 4.6vh, 44px)); margin: 0; width: min(100%, 23em); font: 500 clamp(22px, 2vw, 34px)/1.36 var(--face); letter-spacing: -.012em; color: var(--grey); text-wrap: pretty; }
+  .ab-main { position: absolute; left: calc(112px + var(--intro) + 24px); right: var(--edge); top: calc(var(--row) + var(--h1) + 21px); --across: calc(calc(100vw / var(--z, 1)) - 112px - var(--intro) - 24px - var(--edge)); --ph: min(calc(25vh / var(--z, 1)), calc((var(--across) - 36px) / 4.32)); }
+  .ab-say { position: absolute; left: 0; bottom: calc(100% + clamp(28px, calc(4.6vh / var(--z, 1)), 44px)); margin: 0; width: min(100%, 23em); font: 500 clamp(22px, calc(2vw / var(--z, 1)), 34px)/1.36 var(--display); letter-spacing: -.012em; color: var(--grey); text-wrap: pretty; }
   .ab-row { display: flex; gap: 12px; margin: 0; padding: 0; list-style: none; }
   .ab-row li { flex: none; height: var(--ph); }
   .ab-row img { display: block; height: 100%; width: auto; box-shadow: 0 0 0 1px rgba(23, 28, 12, .12), 2px 3px 0 rgba(23, 28, 12, .07); filter: grayscale(1); transition: filter .5s ease; }
   @media (hover: hover) { .ab-row li:hover img { filter: grayscale(0); } }
-  .ab-on { display: inline-flex; align-items: center; gap: 6px; margin-top: clamp(20px, 3.4vh, 32px); font: 500 14px/20px var(--face); color: var(--ink); text-decoration: none; }
+  .ab-on { display: inline-flex; align-items: center; gap: 6px; margin-top: clamp(20px, calc(3.4vh / var(--z, 1)), 32px); font: 500 14px/20px var(--face); color: var(--ink); text-decoration: none; }
   .ab-on .arw { animation: nudge-right 1.6s cubic-bezier(.37, 0, .63, 1) infinite; }
   .ab-on:focus-visible, .ab-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
   @keyframes nudge-right { 50% { translate: 3px 0; } }
@@ -68,14 +68,14 @@
   @media (prefers-reduced-motion: reduce) { .ab-name h1, .ab-name p, .ab-say, .ab-row li, .ab-on, .ab-foot { animation: none; } .ab-on .arw { animation: none; } .ab-row img { transition: none; } }
   @media (min-width: 901px) { html, body { height: 100%; overflow: hidden; } }
   /* a short wide window: the photographs give way first (they are a quarter of its height), then the statement is a size smaller */
-  @media (min-width: 901px) and (max-height: 700px) { .ab { --row: 36%; } .ab-say { font-size: clamp(19px, 1.6vw, 25px); } }
+  @media (min-width: 901px) and (max-height: 700px) { .ab { --row: 36%; } .ab-say { font-size: clamp(19px, calc(1.6vw / var(--z, 1)), 25px); } }
   /* a tablet, a phone: one column, read from the top, and it scrolls. The photographs are two rows of two, each row as wide as the words */
   @media (max-width: 900px) {
-    .ab { position: static; padding: calc(var(--top) + 72px) 24px calc(var(--bar-b, 68px) + 56px); --h1: clamp(52px, 17vw, 96px); }
+    .ab { position: static; padding: calc(var(--top) + 72px) 24px calc(var(--bar-b, 68px) + 56px); --h1: clamp(52px, calc(17vw / var(--z, 1)), 96px); }
     .ab-name, .ab-main, .ab-foot, .ab-say { position: static; transform: none; width: auto; }
     .ab-say { margin-bottom: 28px; }
-    .ab-name { margin-bottom: 36px; } .ab-say { font-size: clamp(20px, 5.4vw, 28px); max-width: none; }
-    .ab-row { flex-wrap: wrap; gap: 10px; --pw: calc(100vw - 48px - 10px); }
+    .ab-name { margin-bottom: 36px; } .ab-say { font-size: clamp(20px, calc(5.4vw / var(--z, 1)), 28px); max-width: none; }
+    .ab-row { flex-wrap: wrap; gap: 10px; --pw: calc(calc(100vw / var(--z, 1)) - 48px - 10px); }
     .ab-row li { height: auto; } .ab-row img { height: auto; }
     .ab-row li:nth-child(1), .ab-row li:nth-child(4) { width: calc(var(--pw) * .3247); } .ab-row li:nth-child(2), .ab-row li:nth-child(3) { width: calc(var(--pw) * .6753); }      /* an upright and a wide one of the same height: 0.6915 and 1.438 across to one of height, on average */
     .ab-row img { width: 100%; aspect-ratio: var(--shape); object-fit: cover; }
@@ -88,8 +88,9 @@
 <body>
 
 <nav class="nav" aria-label="Main">
-  <a class="mark" href="/" aria-label="CYStudios, home"><img class="logo" src="assets/logo.svg" alt="" width="18" height="26"></a>
+  <a class="mark" href="/" aria-label="CYStudios, home"><img class="logo" src="assets/cy-logo.png" alt="" width="26" height="26"></a>
   <div class="pages"><a href="/work">Work</a><a href="/services">Services</a><a href="/about" aria-current="page">About</a><a class="cta" href="/contact">Contact</a></div>
+  <div class="nav-reach"><small>Reach us</small><a href="mailto:design@cy-studios.com">design@cy-studios.com</a><a href="https://www.instagram.com/_cystudios/" target="_blank" rel="noopener">Instagram <span class="arw" aria-hidden="true">→</span></a></div>
 </nav>
 
 <main class="ab" id="ab">

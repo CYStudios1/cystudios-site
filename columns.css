@@ -29,7 +29,7 @@ html, body { height: 100%; overflow: hidden; }
 :root { --h1: clamp(52px, calc((var(--intro) - 96px) / 4.5), 96px); }
 /* (the columns' numbers are the page's name's size too, on a wide window: they were 48px, small marks at the head of a tall empty column; at the name's size they are part of the page's type, the one large thing in each column's head) */
 @media (min-width: 641px) { :root { --numsize: var(--h1); } }
-.sv-lede h1 { margin: 0 0 16px; font: 500 var(--h1)/1 var(--face); font-variation-settings: "opsz" 32; letter-spacing: -.035em; color: var(--ink); white-space: nowrap; }
+.sv-lede h1 { margin: 0 0 16px; font: 500 var(--h1)/1 var(--display); font-variation-settings: "opsz" 32; letter-spacing: -.035em; color: var(--ink); white-space: nowrap; }
 .sv-lede h1 b { font-weight: 500; color: var(--accent); }
 .sv-lede p { margin: 0; max-width: 20em; font: 500 18px/26px var(--face); color: var(--grey); }
 .sv-lede p strong { font-weight: 500; color: var(--ink); }
@@ -132,7 +132,8 @@ html, body { height: 100%; overflow: hidden; }
   .sv-track { position: static; display: block; transform: none !important; padding: 0 var(--edge); }
   .sv-intro { width: auto; padding: calc(var(--top) + 8px) 0 40px; }
   .sv-blurb, .sv-lede, .sv-foot { position: static; }
-  .sv-lede { margin: 64px 0 16px; }
+  .sv-blurb { display: none; }      /* (2026-12-19, the user: "remove this in the mobile services and contact") */
+  .sv-lede { margin: 32px 0 16px; }
   .sv-arrow { display: none; }
   .sv-col, .sv-end { width: auto !important; border-left: 0; border-top: 1px solid var(--line); padding: 24px 0 32px; overflow: visible; }
   .sv-num, .sv-head, .sv-desc, .sv-rest, .sv-plans { position: static; width: auto !important; max-height: none; }
