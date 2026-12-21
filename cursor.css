@@ -1,0 +1,12 @@
+/* Our pointer: a square of the indigo, sharp cornered (2026-12-20, the user: "mouse point as a square ... without rounded corners the same size as hers").
+   14px at rest, an 8px square over anything to click, a 3 by 20 line over text, and squashed while pressed.
+   Only for a mouse: phones and tablets keep their own. */
+html.cy-cur, html.cy-cur * { cursor: none !important; }
+.cy-cur-at { position: fixed; left: 0; top: 0; z-index: 2147483000; pointer-events: none; opacity: 0; transition: opacity .2s ease-out; will-change: transform; }
+html.cy-cur-in .cy-cur-at { opacity: 1; }
+.cy-cur-sq { display: block; width: 14px; height: 14px; translate: -50% -50%; background: var(--accent, #5F48DA);
+  transition: width .12s ease-out, height .12s ease-out, scale .35s cubic-bezier(.3, 1.8, .5, 1), background-color .15s ease; }      /* (let go, it springs back past square and settles) */
+.cy-cur-at.link .cy-cur-sq { width: 8px; height: 8px; }
+.cy-cur-at.text .cy-cur-sq { width: 3px; height: 20px; transition: scale .35s cubic-bezier(.3, 1.8, .5, 1), background-color .15s ease; }
+.cy-cur-at.down .cy-cur-sq { scale: 1.22 .7; transition: width .12s ease-out, height .12s ease-out, scale .08s ease-out, background-color .15s ease; }      /* pressed, it squashes as CYimon does when he lands: wider as it gets shorter (2026-12-20) */
+.cy-cur-at.on-accent .cy-cur-sq { background: var(--page, #FAF7F2); }      /* over the indigo button it would vanish */

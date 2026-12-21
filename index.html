@@ -171,6 +171,12 @@
   .on-paper { --txt: var(--ink); }
 
   /* the sentence: the first words turn on a small wheel of their own ("We are" for us, "This is" for a client), the names turn on theirs, and the full stop follows the name on the line */
+  /* BACK HOME (see the script): coming back to home in the same visit, it comes in quickly. The sentence rises into focus, then the menu, the foot and the button fade in behind it. */
+  @keyframes back-line { from { opacity: 0; transform: translateY(.16em); filter: blur(10px); } }
+  @keyframes back-in { from { opacity: 0; filter: blur(3px); } }
+  .back #line { animation: back-line .62s cubic-bezier(.2, .8, .2, 1) both; }
+  .back .nav { animation: back-in .45s ease-out .12s both; }
+  .back .foot, .back .go, .back .cues, .back .book { animation: back-in .5s ease-out .22s both; }
   .fade { position: absolute; inset: 0; }      /* the sentence's window-sized box, for its fade as the page slides (see fadeByPlace) */
   .line { position: absolute; left: 0; top: 50%; height: 0; font: 500 var(--fs)/var(--lh) var(--face); color: var(--txt); transition: color .6s ease; white-space: nowrap; }
   .line > * { position: absolute; top: calc(var(--lh) * -.5); height: var(--lh); margin: 0; }
@@ -497,6 +503,9 @@
      the window, and the button in the middle of it at the foot, over the menu */
   @media (max-width: 640px) { .foot, body:has(.go.off) .foot { top: calc(var(--top) + 18px); bottom: auto; }
                               .go { left: 0; right: 0; margin-inline: auto; width: max-content; } }      /* (centred without translate, which the card's edge uses) */
+  /* the button and the caption change places (2026-12-20, the user: "swapping the position of the book a free call button and the subheader"): the button in the middle at the foot, the caption at the bottom right */
+  @media (min-width: 901px) { .go { left: 0; right: 0; margin-inline: auto; width: max-content; }
+                              .foot .meta, .foot.ours .meta { grid-area: 1 / 3; justify-self: end; text-align: right; } }      /* (a tablet keeps them as they were: its menu runs along the foot, where the button would sit) */
   /* BOOK IN THE SENTENCE (2026-12-19, the user: "on hover of anywhere of we are cystudios the big text can we have the we are turn into a button that says Book and
      then CYStudios remains the same"). Pointed at, on our own line with the wheel at rest, "We are" gives way to a button in its place, at the headline's own size:
      "Book", on our violet, its right edge where "We are" ends. Only where there is a pointer that hovers (a finger has the button at the bottom right). */
@@ -504,9 +513,9 @@
      as those words dissolve, then "Book" rises into it from under its own edge; going, the same in reverse, quicker. Apple's ease (out, long settle), nothing bounces.
      PADDING: the word is trimmed to its capitals and baseline (text-box), so the room round it is the same at top and bottom, and a little more at the sides. */
   .say .w { display: inline-block; transition: opacity .32s cubic-bezier(.32, .72, 0, 1), translate .5s cubic-bezier(.32, .72, 0, 1), filter .32s ease; }
-  .say .bk { position: absolute; right: 0; top: 50%; translate: 0 -50%; display: block; padding: .19em .3em .2em; border-radius: .15em;
+  .say .bk { position: absolute; right: 0; top: 50%; translate: 0 -50%; display: block; padding: .19em .3em .2em; border-radius: 0;      /* square, like the box button and the pointer (2026-12-20) */
              background: var(--accent); color: var(--on-accent); text-decoration: none; letter-spacing: inherit; pointer-events: none;
-             clip-path: inset(0 0 0 100% round .15em); transition: clip-path .38s cubic-bezier(.4, 0, .6, 1), filter .2s ease; }
+             clip-path: inset(0 0 0 100%); transition: clip-path .38s cubic-bezier(.4, 0, .6, 1), filter .2s ease; }
   .say .bk .t { display: block; line-height: 1; text-box: trim-both cap alphabetic; opacity: 0; translate: 0 .45em; filter: blur(.03em);
                 transition: opacity .2s ease, translate .3s cubic-bezier(.4, 0, .6, 1), filter .2s ease; }
   .lead { transition: opacity .32s ease; }
@@ -515,7 +524,7 @@
   html:not(.book-on) .say .w { opacity: .62; }
   html.book-on .lead { opacity: 1; }
   html.book-on .say .w { opacity: 0; translate: -.1em 0; filter: blur(.04em); transition-duration: .4s, .6s, .4s; }
-  html.book-on .say .bk { clip-path: inset(0 0 0 0 round .15em); pointer-events: auto; cursor: pointer; transition: clip-path .7s cubic-bezier(.32, .72, 0, 1), filter .2s ease; }
+  html.book-on .say .bk { clip-path: inset(0 0 0 0); pointer-events: auto; cursor: pointer; transition: clip-path .7s cubic-bezier(.32, .72, 0, 1), filter .2s ease; }
   html.book-on .say .bk .t { opacity: 1; translate: 0 0; filter: blur(0); transition: opacity .45s ease .16s, translate .75s cubic-bezier(.32, .72, 0, 1) .12s, filter .45s ease .16s; }
   html.book-on .say .bk:hover { filter: brightness(1.08); }
   @media (prefers-reduced-motion: reduce) { .say .w, .say .bk, .say .bk .t { transition: opacity .15s linear !important; } .say .bk { clip-path: none; opacity: 0; } html.book-on .say .bk { opacity: 1; }
@@ -547,6 +556,7 @@
   .nav-reach .arw { display: inline-block; rotate: -45deg; font: inherit; }
 }
 </style>
+<link rel="stylesheet" href="cursor.css">
 </head>
 <body class="on-paper">
 
@@ -689,7 +699,11 @@ const isTall = () => innerWidth / innerHeight < 0.85;
 // sentence is far taller than CYimon and the dot of its i is his size. When the page loads he hops in from the right along the letters, jumps on that dot
 // until it is flat, and stands in its place looking out (pics/dot.js: intro, which has the whole of it). For that the i is set without its dot for those
 // three seconds, the face's dotless i, the same width (undot), and put back after (dotI). Once a load, on a wide window only. ?intro=0: without it.
-const DOT_I = POSTER && !REDUCED && !STILL && !q.has('bare') && q.get('dot') !== 'none' && q.get('pics') !== 'none' && q.get('intro') !== '0' && innerWidth > 900 && !isTall();
+// BACK HOME (2026-12-20, the user: "after the first landing animation if someone goes to another page and clicks on the home button on the top left it should have a separate
+// transition animation a quick one"): the opening roll, CYimon dotting the i and the push-in are for the first time in a visit. After that (the tab remembers: cy-landed)
+// home comes in quickly instead (.back, in the styles): the sentence rises into focus, the rest fades in a beat behind. ?landing=1 shows the opening every time.
+const LANDED = q.get('landing') !== '1' && (() => { try { return sessionStorage.getItem('cy-landed') === '1'; } catch (e) { return false; } })();
+const DOT_I = !LANDED && POSTER && !REDUCED && !STILL && !q.has('bare') && q.get('dot') !== 'none' && q.get('pics') !== 'none' && q.get('intro') !== '0' && innerWidth > 900 && !isTall();
 let predot = false, introDue = DOT_I; const dottedFns = [];
 const noDot = (s) => { const i = s.lastIndexOf('i'); return i < 0 ? s : s.slice(0, i) + '\u0131' + s.slice(i + 1); };
 let TALL = isTall();
@@ -1020,6 +1034,7 @@ const HOME = window.CYHome = { layer: pics, name: TRIAL, reduced: REDUCED, arriv
   // (DOTTING THE I) predot: CYimon has yet to do it, this load. undot: our i is set without its dot (he has a mark over it to flatten). dotI: with its dot again, and it is done.
   get predot() { return introDue; }, undot() { predot = true; HOME.relabel(); }, dotI() { const was = introDue; introDue = false; if (predot) { predot = false; HOME.relabel(); } if (was) dottedFns.splice(0).forEach((fn) => safely(fn)); },
   onDotted(fn) { if (introDue) dottedFns.push(fn); else safely(fn); },      // (when he has done it, or it has been cut short: the prints wait for that, pics/scrapbook.js)
+  wheel: () => ({ at, list, us: list.indexOf(US) }),      // (where the wheel is, in names, and what is on it: the backdrop slides with it, backdrop.js)
   relabel() { pool.forEach((p) => { const e = p.i === null ? null : entryAt(p.i); if (!e || !e.us) return; const k = e.label.lastIndexOf('i');
     // (the i without its dot: the i itself, cut off between its dot and its stem, .i-cut. Not the face's dotless i, which Differently does not have: 2026-12-16)
     if (predot && k >= 0) { const c = document.createElement('span'); c.className = 'i-cut'; c.textContent = 'i'; p.el.replaceChildren(e.label.slice(0, k), c, e.label.slice(k + 1)); } else p.el.textContent = e.label; }); }, fullStop() {} };
@@ -1056,6 +1071,7 @@ function homeZones() {
            fields: { left: whole(fields.left), right: whole(fields.right), top: whole(fields.top), bottom: whole(fields.bottom) },
            head, sub: subOn ? whole(subBox) : null, axis: axisOn && (subOn || posterOn) ? Math.round(axisX) : null, poster: posterOn, names: { x: Math.round(nx), right: Math.round(nx + longW), top: Math.round(H / 2 - reach(half) - bigPush) }, bookAt: bookBox ? { x: bookBox.x, y: bookBox.y, w: bookBox.w, h: bookBox.h } : null, bookGrows: bookBox && bookBox.right ? 'right' : 'both' };
 }
+{ const s = document.createElement('script'); s.src = 'backdrop.js'; document.head.append(s); }      // the backdrop: our nine projects on the table, as prints in squares of each client's colour (backdrop.js, 2026-12-20)
 function homeLaidOut() { HOME.laidOut = true; if (!layoutFns.length) return; const z = homeZones(); layoutFns.forEach((fn) => safely(fn, z)); }
 function loadPics() {
   if (!TRIAL) return;
@@ -1074,7 +1090,7 @@ function stopIntro() { if (intro) { intro = null; goal = rest = Math.round(at); 
 // then a long settle: about two thirds of the way in the first 50ms (steeper since 2026-11-25; the first curve, .1 .9 .15 1, in before-steeper.html). (Dropping in out of a blur, from the logo down, before: before-pushed-in.html.)
 const INTRO = +q.get('introdur') || 2300;
 function arrive() {
-  opening = false; document.body.classList.remove('opening');
+  opening = false; document.body.classList.remove('opening'); try { sessionStorage.setItem('cy-landed', '1'); } catch (e) {}      // the opening has been seen this visit (BACK HOME)
   if (REDUCED) return;
   const nav = document.querySelector('.nav'), W = innerWidth, H = innerHeight, side = W > 900, STEEP = 'cubic-bezier(.02, 1, .05, 1)', STEP = +q.get('pushstep') || 90, OUT = 12, TIME = 1400;      // a little slower since 2026-11-25 (1s and 70ms apart before: before-slower-push.html)
   const from = { left: (r) => `${-(r.right + OUT)}px 0`, right: (r) => `${W - r.left + OUT}px 0`, top: (r) => `0 ${-(r.bottom + OUT)}px`, bottom: (r) => `0 ${H - r.top + OUT}px` };
@@ -1223,7 +1239,7 @@ function stepRot(dt, now) {
       const L = Math.min(...parts.map((r) => r.left)) - 12, R = Math.max(...parts.map((r) => r.right)) + 12, T = Math.min(...parts.map((r) => r.top)) - 8, B = Math.max(...parts.map((r) => r.bottom)) + 8;
       on = px >= L && px <= R && py >= T && py <= B;
     }
-    ROT.hover = on; if (on && ROTATE && (ROT.i !== 0 || performance.now() < ROT.settle)) on = false;      // (Book only once the sentence is "We are CYStudios." again)
+    ROT.hover = false; on = false;      // pointing at the sentence changes nothing: no Book, and the words keep turning (2026-12-20, the user: "hovering we are cystudios shouldn't change anything")
     document.documentElement.classList.toggle('book-on', on);
   };
   addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; px = e.clientX; py = e.clientY; check(); }, { passive: true });
@@ -1586,7 +1602,8 @@ function stepCard(dt, now) {
   // and the button's with them. (28px in and square before: before-round-button.html.)
   const G = b.gap * k, apart = b.r * (1 - k) + G, round = Math.max(0, b.rad * k - apart);      // apart: how far the button is from the card's edge just now
   const dn = on ? `0 ${px2(G)}` : '', up = on ? `0 ${px2(-G)}` : ''; C.lift = G;
-  foot.style.translate = on && b.phone ? `0 ${px2(G)}` : up; go.style.translate = on ? (b.phone ? `0 ${px2(-G)}` : `${px2(-G)} ${px2(-G)}`) : ''; go.style.borderRadius = round > 0.05 ? px2(round) : '';      // (a phone, 2026-12-19: the caption at the top comes down with the card's edge, and the button, in the middle, only up)
+  const wide = innerWidth > 900;      // (the menu at the side, so the button may have the middle of the foot)
+  foot.style.translate = on ? (b.phone ? `0 ${px2(G)}` : wide ? `${px2(-G)} ${px2(-G)}` : up) : ''; go.style.translate = on ? (b.phone || wide ? `0 ${px2(-G)}` : `${px2(-G)} ${px2(-G)}`) : '';      // (2026-12-20: the button in the middle only rises with the card's edge; the caption, at the right, comes in with its corner) go.style.borderRadius = round > 0.05 ? px2(round) : '';      // (a phone, 2026-12-19: the caption at the top comes down with the card's edge, and the button, in the middle, only up)
   nav.style.translate = b.side ? '' : up; mark.style.translate = '';      // (our logo stays where it is, 2026-12-19, the user: "why does the logo move scrolling on desktop? it shouldnt move"; it came down with the card's top edge before)      // (Contact stood at the foot and moved up with the card's edge, before it went under About)
   line.style.opacity = o < 1 ? o.toFixed(3) : ''; foot.style.opacity = o < 1 ? o.toFixed(3) : '';
   line.style.pointerEvents = words < 0.5 ? 'none' : '';      // the names, once faded, cannot be clicked
@@ -1877,7 +1894,8 @@ drum.addEventListener('pointerleave', () => setHot(null));
 
 // ---------- start once the type has arrived, so the widths are measured in the right face: one spin through every name, landing on "We are CYStudios."
 Promise.all([window.faceReady, window.brandReady]).then(() => document.fonts ? Promise.all(['--face', '--display'].map((v) => document.fonts.load(`500 18px ${getComputedStyle(document.documentElement).getPropertyValue(v)}`).catch(() => {}))) : null).then(() => {      // the face on the page (Inter, or the one ?face= asks for), and the seal brand's serif when it is on
-  const opens = !q.has('at') && !q.has('nospin') && !REDUCED;
+  const opens = !LANDED && !q.has('at') && !q.has('nospin') && !REDUCED;
+  if (LANDED && !REDUCED) { document.documentElement.classList.add('back'); setTimeout(() => document.documentElement.classList.remove('back'), 1400); }      // BACK HOME: the quick way in
   if (opens) document.body.classList.add('opening');      // before anything is laid out, so nothing that waits for the end of the roll shows for a moment first
   layout(); setList('all'); show(US); showBehind(US, true); loadPics();
   if (opens) {      // the opening roll: it holds on the first name with its site behind for a moment, then rolls down to ours
@@ -1894,5 +1912,6 @@ Promise.all([window.faceReady, window.brandReady]).then(() => document.fonts ? P
 });
 </script>
 <div class="glow" aria-hidden="true"></div>      <!-- the soft violet edge, a trial (see .glow) -->
+<script src="cursor.js" defer></script>
 </body>
 </html>
