@@ -43,7 +43,9 @@
   .close p { margin: 0; font: 500 clamp(48px, 9vw, 140px)/.92 var(--display); letter-spacing: -.035em; color: var(--ink); }
   .close p b { font-weight: 500; color: var(--accent); }
   .close span { max-width: 36ch; font: 400 17px/26px var(--face); color: var(--grey); }
-  .lede { margin: 0 0 6vh; font: 400 18px/1 var(--face); color: var(--grey); }
+  /* the title: Work, in the display face, with our full stop (2026-12-21, the user: "big work with our indigo as a proper title") */
+  .title { margin: 0; padding: 20vh var(--edge) 0 max(var(--edge), 12vw); font: 500 clamp(72px, 12vw, 216px)/.9 var(--display); letter-spacing: -.04em; color: var(--ink); }
+  .title b { font-weight: 500; color: var(--accent); }
   /* a name, as on every take: the display face, the full stop ours and only on the lit one */
   .nm { font: 500 clamp(44px, 7.4vw, 128px)/1 var(--display); letter-spacing: -.035em; white-space: nowrap; }
   .nm em { font-style: normal; color: transparent; transition: color .3s ease; }
@@ -52,7 +54,7 @@
   /* THE INDEX (2026-12-21, the user chose it from five takes, work-index.html ?ix=1; the masonry wall it replaces: git history, before 2026-12-21).
      Our nine names in the display face, one to a line. The one in the middle of the window is lit, in ink with our full stop, and its site rests at the right;
      pointed at, a name lights and its site follows the pointer. On a phone the site is pinned at the top and the names scroll up under it. */
-  .x1 .list { list-style: none; margin: 0; padding: 32vh var(--edge) 28vh max(var(--edge), 12vw); }
+  .x1 .list { list-style: none; margin: 0; padding: 12vh var(--edge) 28vh max(var(--edge), 12vw); }
   .x1 .row { display: block; text-decoration: none; color: var(--faint); padding: .06em 0; transition: color .35s ease; }
   .x1 .stage { display: none; }
   .x1 .row .nm { display: inline-block; transition: translate .6s var(--ease); }
@@ -73,7 +75,7 @@
     .x1 .stage .cap { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; font: 400 15px/1.2 var(--face); color: var(--grey); }
     .x1 .stage .cap .visit { min-height: 44px; }
     .x1 .list { padding: 4px var(--edge) 0; }
-    .x1 .lede { margin: 0 0 18px; font-size: 15px; }
+    .title { padding: max(28px, calc(env(safe-area-inset-top) + 16px)) var(--edge) 20px; font-size: clamp(72px, 24vw, 120px); }
     .x1 .row { padding: 4px 0; -webkit-tap-highlight-color: transparent; }
     .x1 .row .nm { font-size: clamp(34px, 10.4vw, 56px); white-space: nowrap; }
     .x1 .close { min-height: 0; padding: 6vh var(--edge) 16vh; }
@@ -132,10 +134,10 @@
 
   (function one() {
     const root = document.querySelector('.x1'); root.querySelector('noscript')?.remove(), list = el('ol', 'list'), peek = el('div', 'peek'), cap = el('p');
-    list.append(el('h1', 'lede', 'Work'));      // (no count of clients for now: 2026-12-21)
+    const title = el('h1', 'title', 'Work<b>.</b>');      // (no count of clients for now: 2026-12-21)
     const stage = el('div', 'stage'), pic = el('a', 'pic'), scap = el('div', 'cap'); stage.append(pic, scap);
     const rows = C.map((c) => { const li = el('li'), a = link(el('a', 'row', name(c)), c); li.append(a); list.append(li); const p = shot(c), m = shot(c); peek.append(p); pic.append(m); return { a, p, m }; });
-    peek.append(cap); root.append(stage, list, peek, close());
+    peek.append(cap); root.append(title, stage, list, peek, close());
     const PHONE = matchMedia('(max-width: 900px)'), tail = el('li'); tail.setAttribute('aria-hidden', 'true'); list.append(tail);
     const size = () => { tail.style.height = PHONE.matches ? `${Math.max(0, innerHeight - stage.offsetHeight - 160)}px` : '0px'; };      // room for the last name to reach the line under the picture
     addEventListener('resize', size); size();
@@ -145,7 +147,8 @@
     addEventListener('pointermove', (e) => { px = e.clientX; py = e.clientY; }, { passive: true });
     loops[1] = () => {
       if (PHONE.matches) {
-        const k = middle(rows.map((r) => r.a), (stage.getBoundingClientRect().bottom + 56) / innerHeight), lit = rows[k], now = performance.now();
+        const sb = stage.getBoundingClientRect().bottom; let k = rows.findIndex((r) => { const b = r.a.getBoundingClientRect(); return b.top + b.height * 0.6 > sb; }); if (k < 0) k = rows.length - 1;      // the first name below the picture
+        const lit = rows[k], now = performance.now();
         if (lit !== shown) { shown = lit; heldAt = now; rows.forEach((r) => { r.a.classList.toggle('on', r === lit); r.m.classList.toggle('cur', r === lit); if (r !== lit) r.m.stop(); });
           link(pic, C[k]); scap.innerHTML = `<span>${C[k].what}</span>${visit(C[k])}`; }
         if (held !== lit && now - heldAt > 600) { held = lit; lit.m.play(); }      // the film loads only once a name has held for a moment, not for every name flicked past
