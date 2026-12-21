@@ -16,9 +16,9 @@
   window.brandReady = Promise.resolve();
   if (brand !== 'seal' && brand !== 'dusty' && brand !== 'tv') return;
   document.documentElement.dataset.brand = brand;
-  const icon = document.querySelector('link[rel="icon"]');
+  const icon = document.querySelector('link[rel="icon"]');      // (the TV look, the default, leaves the tab icon alone since 2026-12-21: the pages' own is our two squares. Only the old records swap it.)
   if (brand === 'dusty') { if (icon) icon.href = 'assets/logo-dusty.svg'; return; }      // the same face as now: only the colours change
-  if (brand === 'tv') { if (icon) icon.href = 'assets/logo.svg'; if (screen !== '0') document.documentElement.dataset.screen = 'on'; return; }      // the same face too
+  if (brand === 'tv') { if (screen !== '0') document.documentElement.dataset.screen = 'on'; return; }      // the same face too
   // the seal: the seal is the tab icon, and Hahmlet, a Korean-designed serif, sets the sentence. Pages that measure their words wait for it.
   if (icon) icon.href = 'assets/seal.svg';
   const l = document.createElement('link'); l.rel = 'stylesheet';
