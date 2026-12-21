@@ -132,7 +132,7 @@
 
   (function one() {
     const root = document.querySelector('.x1'); root.querySelector('noscript')?.remove(), list = el('ol', 'list'), peek = el('div', 'peek'), cap = el('p');
-    list.append(el('h1', 'lede', 'Work, nine businesses'));
+    list.append(el('h1', 'lede', 'Work'));      // (no count of clients for now: 2026-12-21)
     const stage = el('div', 'stage'), pic = el('a', 'pic'), scap = el('div', 'cap'); stage.append(pic, scap);
     const rows = C.map((c) => { const li = el('li'), a = link(el('a', 'row', name(c)), c); li.append(a); list.append(li); const p = shot(c), m = shot(c); peek.append(p); pic.append(m); return { a, p, m }; });
     peek.append(cap); root.append(stage, list, peek, close());
